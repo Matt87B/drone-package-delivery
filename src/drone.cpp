@@ -78,7 +78,7 @@ void Drone::InitParts() {
 }
 
 void Drone::UpdateRotation(float pitchInput, float yawInput, float rollInput, float dt) {
-        
+    if (!isActive) return;
     currentYaw += yawInput * YAW_RATE * DEG2RAD * dt;
 
     float targetPitch   = pitchInput * MAX_PITCH_TILT * DEG2RAD;

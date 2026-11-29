@@ -46,7 +46,7 @@ int main(void) {
         BoundingBox{Vector3{ -8.0f, 0.0f, -4.0f }, Vector3{ -5.0f, 6.0f, -1.0f }}
     };
 
-    SetTargetFPS(60);
+    SetTargetFPS(120);
 
     // Meshes
     Mesh housingMesh        = CreateCustomMesh(housingVertices, housingNormals, housingIndices);

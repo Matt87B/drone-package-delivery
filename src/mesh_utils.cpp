@@ -19,6 +19,7 @@ void DrawAxes(float len, Matrix transform) {
 }
 
 void DrawAxes(float len, Vector3 pos, Vector3 rot) {
+    rot = Vector3Scale(rot, RAD2DEG);
     Matrix transform = TRS(pos, rot, Vector3{ 1.0f, 1.0f, 1.0f });
     DrawAxes(len, transform);
 }

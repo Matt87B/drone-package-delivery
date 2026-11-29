@@ -5,13 +5,13 @@
 
 #include "collision_manager.h"
 
-CollisionManager::CollisionManager(float r, Vector3 b)  : radius(r), boxSize(b) {}
+CollisionManager::CollisionManager(Vector3 b, Vector3 o)  : boxSize(b), offset(o) {}
 
 BoundingBox CollisionManager::GetAABB(Vector3 position) const {
     Vector3 halfSize = Vector3Scale(boxSize, 0.5f);
     return BoundingBox{
-        Vector3Subtract(position, halfSize),
-        Vector3Add(position, halfSize)
+        Vector3Add(Vector3Subtract(position, halfSize), offset),
+        Vector3Add(Vector3Add(position, halfSize), offset)
     };
 }
 
@@ -30,7 +30,7 @@ bool CollisionManager::HandleGroundCollision(Vector3& position, Vector3& velocit
 }
 
 bool CollisionManager::CheckObstacleCollision(Vector3 position, BoundingBox obstacle) const {
-    return CheckCollisionBoxSphere(obstacle, position, radius);
+    return CheckCollisionBoxes(GetAABB(position), obstacle);
 }
 
 bool CollisionManager::HandleWorldObstacles(Vector3& position, Vector3& velocity, const std::vector<BoundingBox>& obstacles) const {

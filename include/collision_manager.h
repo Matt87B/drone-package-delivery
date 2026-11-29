@@ -6,10 +6,10 @@
 
 class CollisionManager {
 public:
-    float radius;
     Vector3 boxSize;
+    Vector3 offset;
 
-    CollisionManager(float r, Vector3 b);
+    CollisionManager(Vector3 b, Vector3 o);
 
     BoundingBox GetAABB(Vector3 position) const;
 

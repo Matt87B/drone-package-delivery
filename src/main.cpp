@@ -13,8 +13,8 @@
 #include "collision_manager.h"
 #include "resources.h"
 
-#define VIEWPORT_WIDTH 1920
-#define VIEWPORT_HEIGHT 1080
+#define VIEWPORT_WIDTH 1280
+#define VIEWPORT_HEIGHT 960
 
 #define ROTOR_SHAFT_SPEED 1500.0f
 
@@ -40,14 +40,15 @@ int main(void) {
 
     Drone drone(Vector3{ 0.0f, 5.0f, 0.0f });
 
-    CollisionManager collisionManager(2.0f, Vector3{ 1.0f, 1.0f, 1.0f }); // <-------- FIX THIS TO BE A BOX
+    // Collision box size + offset
+    CollisionManager collisionManager(Vector3{ 7.0f, 1.7f, 5.0f }, Vector3{ 0.0f, 0.0f, 0.0f });
     
     std::vector<BoundingBox> worldObstacles = {
         BoundingBox{Vector3{ 4.0f, 0.0f, 4.0f }, Vector3{ 7.0f, 8.0f, 7.0f }},
         BoundingBox{Vector3{ -8.0f, 0.0f, -4.0f }, Vector3{ -5.0f, 6.0f, -1.0f }}
     };
 
-    SetTargetFPS(120);
+    SetTargetFPS(60);
 
     // Meshes
     Mesh housingMesh        = CreateCustomMesh(housingVertices, housingNormals, housingIndices);

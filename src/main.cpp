@@ -39,7 +39,7 @@ int main(void) {
     Drone drone(Vector3{ 0.0f, 5.0f, 0.0f });
 
     // Collision box size + offset
-    CollisionManager collisionManager(Vector3{ 7.5f, 1.7f, 5.0f }, Vector3{ 0.0f, 0.0f, 0.0f });
+    CollisionManager collisionManager(Vector3{ 5.0f, 1.7f, 5.0f }, Vector3{ 0.0f, 0.0f, 0.0f });
     
     std::vector<BoundingBox> worldObstacles = {
         BoundingBox{Vector3{ 4.0f, 0.0f, 4.0f }, Vector3{ 7.0f, 8.0f, 7.0f }},

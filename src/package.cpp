@@ -36,11 +36,14 @@ void Package::Update(float pitchInput, float yawInput, float rollInput, float dt
     UpdateKinematics(dt);
 }
 
-void Package::Draw(Model& model, Shader lighting) const {
+void Package::Draw(Model *model, Texture2D texture, Shader lighting) const {
     Matrix worldRoot    = MatrixIdentity();
     Matrix packageWorld = ParentChild(worldRoot, TRS(position, orientation, dimensions));
 
-    DrawModelWithWorldMatrix(model, packageWorld, lighting);
+    if (model != NULL && model->materialCount > 0) {
+        SetMaterialTexture(&model->materials[0], MATERIAL_MAP_DIFFUSE, texture);
+    }
+    DrawModelWithWorldMatrix(*model, packageWorld, lighting);
 }
 
 void Package::ToggleActive() { isActive = !isActive; }

@@ -22,7 +22,7 @@ public:
     Package(Vector3 startPos = Vector3{ 5.0f, 3.0f, 0.0f }, Vector3 dim = Vector3{ 1.0f, 1.0f, 1.0f }, float m = 5.0f);
 
     void Update(float pitchInput, float yawInput, float rollInput, float dt);
-    void Draw(Model& model, Shader lighting) const;
+    void Draw(Model *model, Texture2D texture, Shader lighting) const;
     void ToggleActive();
 
     BoundingBox GetBoundingBox() const override;

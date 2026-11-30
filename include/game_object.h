@@ -4,6 +4,10 @@
 #include "raylib.h"
 #include "raymath.h"
 
+inline constexpr float GRAVITY          = 9.81f;
+inline constexpr float HORIZONTAL_DRAG  = 0.01f;
+inline constexpr float VERTICAL_DRAG    = 0.00f;
+
 class GameObject {
 protected:
     Vector3 position;

@@ -15,9 +15,6 @@ inline constexpr float MAX_PITCH_TILT   = 35.0f;
 inline constexpr float MAX_ROLL_TILT    = 30.0f;
 
 inline constexpr float DRONE_MASS       = 1.0f;
-inline constexpr float GRAVITY          = 9.81f;
-inline constexpr float HORIZONTAL_DRAG  = 0.01f;
-inline constexpr float VERTICAL_DRAG    = 0.00f;
 
 inline constexpr float THROTTLE_RATE            = 5.0f;
 inline constexpr float MAX_ROTOR_SPEED          = 4500.0f;

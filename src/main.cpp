@@ -12,6 +12,7 @@
 #include "cam_utils.h"
 #include "collision_manager.h"
 #include "resources.h"
+#include "package.h"
 
 #define VIEWPORT_WIDTH 1280
 #define VIEWPORT_HEIGHT 960

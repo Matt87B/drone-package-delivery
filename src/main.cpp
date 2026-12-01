@@ -15,6 +15,7 @@
 #include "package.h"
 #include "spawner.h"
 #include "neighbourhood.h"
+#include "tarmac.h"
 
 #define VIEWPORT_WIDTH 1280
 #define VIEWPORT_HEIGHT 960
@@ -27,6 +28,7 @@ Vector3 lightPos = { 20.0f, 20.0f, 20.0f };
 
 float ambientStrength   = 0.4f;
 float specularStrength  = 0.50f;
+float tarmacSpecularStrength = 0.0f;
 float shininess         = 200.0f;
 
 // Main
@@ -41,7 +43,7 @@ int main(void) {
 
     Drone drone(Vector3{ 0.0f, 5.0f, 0.0f });
     std::vector<Package> packages = CreateRandomPackages(5, minPkgSize, maxPkgSize, 2.0f, 10.0f);
-
+    Tarmac tarmac(Vector3{ 0.0f, 0.0f, 25.0f }, 30.0f, 24.0f, 12, 10, 6.0f, 5.0f);
     // Collision box size + offset
     CollisionManager collisionManager;
 
@@ -112,6 +114,8 @@ int main(void) {
     float feedHeight = VIEWPORT_HEIGHT/4;
     RenderTexture2D orthoFeed = LoadRenderTexture(feedWidth, feedHeight);
 
+    tarmac.LoadProceduralTexture(lighting);
+
     Image checkedImg = GenImageChecked(400, 400, 32, 32, GRAY, WHITE);
     Texture2D packageTex = LoadTextureFromImage(checkedImg);
 
@@ -155,7 +159,7 @@ int main(void) {
             drone.GetPositionRef(),
             drone.GetVelocityRef(),
             droneSize, droneOffset,
-            0.0f,
+            tarmac.GetSurfaceY(),
             0.3f,
             0.85f
         );
@@ -177,7 +181,7 @@ int main(void) {
                     pkg.GetVelocityRef(),
                     pkg.GetDimensions(),
                     Vector3{ 0.0f, 0.0f, 0.0f },
-                    0.0f,
+                    tarmac.GetSurfaceY(),
                     0.3f,
                     0.85f
                 );
@@ -217,10 +221,10 @@ int main(void) {
 
                 // Draw all 3D geometry
                 drone.Draw(droneModels, lighting);
-                DrawGrid(100, 1.0f);
-                
-                DrawBoundingBox(drone.GetBoundingBox(), GREEN);
+                SetShaderValue(lighting, specularLoc, &tarmacSpecularStrength, SHADER_UNIFORM_FLOAT);
 
+                DrawBoundingBox(drone.GetBoundingBox(), GREEN);
+                tarmac.Draw(LoadShader(0, 0));
                 neighbourhood.Draw(packageModel, packageTex, packageTex, lighting);
 
                 for (const Package& pkg : packages) {

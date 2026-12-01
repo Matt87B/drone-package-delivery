@@ -14,6 +14,7 @@
 #include "resources.h"
 #include "package.h"
 #include "spawner.h"
+#include "neighbourhood.h"
 
 #define VIEWPORT_WIDTH 1280
 #define VIEWPORT_HEIGHT 960
@@ -45,10 +46,8 @@ int main(void) {
     CollisionManager collisionManager;
 
     
-    std::vector<BoundingBox> worldObstacles = {
-        BoundingBox{Vector3{ 4.0f, 0.0f, 4.0f }, Vector3{ 7.0f, 8.0f, 7.0f }},
-        BoundingBox{Vector3{ -8.0f, 0.0f, -4.0f }, Vector3{ -5.0f, 6.0f, -1.0f }}
-    };
+    Neighbourhood neighbourhood;
+    neighbourhood.GenerateLayout(Vector3{ 0.0f, 0.0f, -45.0f }, 24.0f, 18.0f, 0.0f);
 
     SetTargetFPS(120);
 
@@ -148,7 +147,7 @@ int main(void) {
             drone.GetVelocityRef(),
             droneSize,
             droneOffset,
-            worldObstacles,
+            neighbourhood.GetBoundingBoxes(),
             0.2f
         );
 
@@ -161,7 +160,7 @@ int main(void) {
             0.85f
         );
 
-        float altimeter = collisionManager.GetDistanceToGround(drone.GetPosition(), worldObstacles);
+        float altimeter = collisionManager.GetDistanceToGround(drone.GetPosition(), neighbourhood.GetBoundingBoxes());
 
         for (Package& pkg : packages) {
             if (!pkg.IsCarried()) {
@@ -170,7 +169,7 @@ int main(void) {
                     pkg.GetVelocityRef(),
                     pkg.GetDimensions(),
                     Vector3{ 0.0f, 0.0f, 0.0f },
-                    worldObstacles,
+                    neighbourhood.GetBoundingBoxes(),
                     0.2f
                 );
                 collisionManager.HandleGroundCollision(
@@ -221,12 +220,12 @@ int main(void) {
                 DrawGrid(100, 1.0f);
                 
                 DrawBoundingBox(drone.GetBoundingBox(), GREEN);
+
+                neighbourhood.Draw(packageModel, packageTex, packageTex, lighting);
+
                 for (const Package& pkg : packages) {
                     pkg.Draw(&packageModel, packageTex, lighting, MatrixIdentity());
                     DrawBoundingBox(pkg.GetBoundingBox(), YELLOW);
-                }
-                for (const auto& box : worldObstacles) {
-                    DrawBoundingBox(box, RED);
                 }
                 
                 DrawSphere(lightPos, 0.5f, YELLOW);

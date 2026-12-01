@@ -69,4 +69,7 @@ extern Vector3 propScale;
 extern Vector3 droneSize;
 extern Vector3 droneOffset;
 
+extern Vector3 minPkgSize;
+extern Vector3 maxPkgSize;
+
 #endif

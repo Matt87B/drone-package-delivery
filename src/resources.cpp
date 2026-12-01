@@ -556,3 +556,6 @@ Vector3 propScale       = Vector3{ 1.4f, 1.0f, 1.4f };
 // Collision boxes and offset
 Vector3 droneSize   = { 5.0f, 1.7f, 5.0f };
 Vector3 droneOffset = { 0.0f, 0.0f, 0.0f };
+
+Vector3 minPkgSize = { 0.6f, 0.5f, 0.6f };
+Vector3 maxPkgSize = { 2.2f, 1.8f, 2.2f };

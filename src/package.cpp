@@ -3,7 +3,41 @@
 #include "game_object.h"
 #include "mat_utils.h"
 #include "mesh_utils.h"
+#include <random>
+#include <vector>
 #include "raylib.h"
+
+float RandomFloat(std::mt19937& rng, float minVal, float maxVal) {
+    std::uniform_real_distribution<float> dist(minVal, maxVal);
+    return dist(rng);
+}
+
+std::vector<Package> CreateRandomPackages(int count, Vector3 minDim, Vector3 maxDim, float minMass = 2.0f, float maxMass = 10.0f) {
+    std::random_device rd;
+    std::mt19937 rng(rd());
+
+    std::vector<Package> packages;
+    packages.reserve(count);
+
+    for (int i = 0; i < count; ++i) {
+        Vector3 randomDim = {
+            RandomFloat(rng, minDim.x, maxDim.x),
+            RandomFloat(rng, minDim.y, maxDim.y),
+            RandomFloat(rng, minDim.z, maxDim.z)
+        };
+
+        Vector3 startPos = {
+            RandomFloat(rng, -15.0f, 15.0f),
+            RandomFloat(rng, 4.0f, 12.0f),
+            RandomFloat(rng, -15.0f, 15.0f)
+        };
+
+        float randomMass = RandomFloat(rng, minMass, maxMass);
+        packages.emplace_back(startPos, randomDim, randomMass);
+    }
+
+    return packages;
+}
 
 Package::Package(Vector3 startPos, Vector3 dim, float m) : GameObject(startPos, dim, Vector3{ 0.0f, 0.0f, 0.0f }, false) {
     acceleration    = Vector3Zero();

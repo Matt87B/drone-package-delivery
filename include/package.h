@@ -23,8 +23,6 @@ public:
     void Update(float dt);
     void Draw(Model *model, Texture2D texture, Shader lighting, const Matrix& parentWorld) const;
     
-
-    
     void ToggleCarried();
     bool IsCarried() const;
     

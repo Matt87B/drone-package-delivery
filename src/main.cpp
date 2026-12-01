@@ -13,6 +13,7 @@
 #include "collision_manager.h"
 #include "resources.h"
 #include "package.h"
+#include "spawner.h"
 
 #define VIEWPORT_WIDTH 1280
 #define VIEWPORT_HEIGHT 960
@@ -38,7 +39,7 @@ int main(void) {
     Camera3D orthoCamera    = CamUtils::InitOrtho();
 
     Drone drone(Vector3{ 0.0f, 5.0f, 0.0f });
-    Package package(Vector3{ 5.0f, 3.0f, 0.0f }, Vector3{ 1.0f, 1.0f, 1.0f }, 5.0f);
+    std::vector<Package> packages = CreateRandomPackages(5, minPkgSize, maxPkgSize, 2.0f, 10.0f);
 
     // Collision box size + offset
     CollisionManager collisionManager;
@@ -113,7 +114,7 @@ int main(void) {
     RenderTexture2D orthoFeed = LoadRenderTexture(feedWidth, feedHeight);
 
     Image checkedImg = GenImageChecked(400, 400, 32, 32, GRAY, WHITE);
-    Texture2D texture = LoadTextureFromImage(checkedImg);
+    Texture2D packageTex = LoadTextureFromImage(checkedImg);
 
     // Game loop
     while (!WindowShouldClose()) {
@@ -137,6 +138,10 @@ int main(void) {
         // Update Drone
         drone.Update(pitchInput, yawInput, rollInput, throttleInput, dt);
 
+        for (Package& pkg : packages) {
+            pkg.Update(dt);
+        }
+
         // Collision Logic
         collisionManager.HandleWorldObstacles(
             drone.GetPositionRef(),
@@ -158,26 +163,28 @@ int main(void) {
 
         float altimeter = collisionManager.GetDistanceToGround(drone.GetPosition(), worldObstacles);
 
-        package.Update(dt);
-        if (!package.IsCarried()) {
-            collisionManager.HandleWorldObstacles(
-                package.GetPositionRef(),
-                package.GetVelocityRef(),
-                package.GetDimensions(),
-                Vector3{ 0.0f, 0.0f, 0.0f },
-                worldObstacles,
-                0.2f
-            );
-            collisionManager.HandleGroundCollision(
-                package.GetPositionRef(),
-                package.GetVelocityRef(),
-                package.GetDimensions(),
-                Vector3{ 0.0f, 0.0f, 0.0f },
-                0.0f,
-                0.3f,
-                0.85f
-            );
+        for (Package& pkg : packages) {
+            if (!pkg.IsCarried()) {
+                collisionManager.HandleWorldObstacles(
+                    pkg.GetPositionRef(),
+                    pkg.GetVelocityRef(),
+                    pkg.GetDimensions(),
+                    Vector3{ 0.0f, 0.0f, 0.0f },
+                    worldObstacles,
+                    0.2f
+                );
+                collisionManager.HandleGroundCollision(
+                    pkg.GetPositionRef(),
+                    pkg.GetVelocityRef(),
+                    pkg.GetDimensions(),
+                    Vector3{ 0.0f, 0.0f, 0.0f },
+                    0.0f,
+                    0.3f,
+                    0.85f
+                );
+            }
         }
+        
 
         // Camera follow logic
         CamUtils::UpdateCamera(camera, drone, dt);
@@ -211,11 +218,13 @@ int main(void) {
 
                 // Draw all 3D geometry
                 drone.Draw(droneModels, lighting);
-                package.Draw(&packageModel, texture, lighting, MatrixIdentity());
                 DrawGrid(100, 1.0f);
                 
                 DrawBoundingBox(drone.GetBoundingBox(), GREEN);
-                DrawBoundingBox(package.GetBoundingBox(), YELLOW);
+                for (const Package& pkg : packages) {
+                    pkg.Draw(&packageModel, packageTex, lighting, MatrixIdentity());
+                    DrawBoundingBox(pkg.GetBoundingBox(), YELLOW);
+                }
                 for (const auto& box : worldObstacles) {
                     DrawBoundingBox(box, RED);
                 }

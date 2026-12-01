@@ -64,19 +64,6 @@ void Neighbourhood::GenerateLayout(Vector3 areaCenter, float rowSpacing, float c
     }
 }
 
-void Neighbourhood::AppendCollisionBoxes(std::vector<BoundingBox>& outObstacles) const {
-    for (const House& h : houses) {
-        outObstacles.push_back(h.bodyBox);
-
-        Vector3 roofHalf = { h.roofPadSize.x * 0.5f, h.roofPadSize.y * 0.5f, h.roofPadSize.z * 0.5f };
-        Vector3 roofCenter = { h.position.x, h.roofTopY - h.roofPadSize.y * 0.5f, h.position.z };
-        outObstacles.push_back(BoundingBox{
-            Vector3Subtract(roofCenter, roofHalf),
-            Vector3Add(roofCenter, roofHalf)
-        });
-    }
-}
-
 std::vector<BoundingBox> Neighbourhood::GetBoundingBoxes() const {
     std::vector<BoundingBox> boxes;
     boxes.reserve(houses.size());

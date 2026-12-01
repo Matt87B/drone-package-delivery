@@ -25,8 +25,6 @@ public:
 
     const std::vector<House>& GetHouses() const { return houses; }
 
-    void AppendCollisionBoxes(std::vector<BoundingBox>& outObstacles) const;
-
     std::vector<BoundingBox> GetBoundingBoxes() const;
 
     void Draw(Model& unitCubeModel, Texture2D wallTex, Texture2D roofTex, Shader lighting) const;

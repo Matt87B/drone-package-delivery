@@ -5,13 +5,12 @@
 #include "mesh_utils.h"
 #include "raylib.h"
 
-Package::Package(Vector3 startPos, Vector3 dim, float m) : GameObject(startPos, false) {
+Package::Package(Vector3 startPos, Vector3 dim, float m) : GameObject(startPos, dim, Vector3{ 0.0f, 0.0f, 0.0f }, false) {
     acceleration    = Vector3Zero();
-    velocity        = Vector3Zero();
     orientation     = QuaternionIdentity();
 
     dimensions      = dim;
-    isActive        = true;
+    isCarried       = false;
     mass            = m;
 }
 
@@ -32,31 +31,25 @@ void Package::UpdateKinematics(float dt) {
     position        = Vector3Add(position, ScaleVector(velocity, dt));
 }
 
-void Package::Update(float pitchInput, float yawInput, float rollInput, float dt) {
+void Package::Update(float dt) {
     UpdateKinematics(dt);
 }
 
-void Package::Draw(Model *model, Texture2D texture, Shader lighting) const {
-    Matrix worldRoot    = MatrixIdentity();
-    Matrix packageWorld = ParentChild(worldRoot, TRS(position, orientation, dimensions));
+void Package::Draw(Model *model, Texture2D texture, Shader lighting, const Matrix& parentWorld) const {
+    if (model == nullptr) return;
+    
+    Matrix packageWorld = ParentChild(parentWorld, TRS(position, orientation, dimensions));
 
-    if (model != NULL && model->materialCount > 0) {
+    if (model->materialCount > 0) {
         SetMaterialTexture(&model->materials[0], MATERIAL_MAP_DIFFUSE, texture);
     }
     DrawModelWithWorldMatrix(*model, packageWorld, lighting);
 }
 
-void Package::ToggleActive() { isActive = !isActive; }
+void Package::ToggleCarried() { isCarried = !isCarried; }
+bool Package::IsCarried() const { return isCarried; }
 
-bool Package::IsActive() const { return isActive; }
-
-BoundingBox Package::GetBoundingBox() const {
-    Vector3 halfSize = Vector3Scale(dimensions, 0.5f);
-    return BoundingBox{
-        Vector3Subtract(position, halfSize),
-        Vector3Add(position, halfSize)
-    };
-}
+Vector3 Package::GetDimensions() const { return dimensions; }
 
 void Package::OnCollision(const Vector3& bounceForce) {
     GameObject::OnCollision(bounceForce);

@@ -2,21 +2,48 @@
 #define COLLISION_MANAGER_H
 
 #include "raylib.h"
-#include "vector"
+#include <vector>
+
+struct CollisionResult {
+    bool collided = false;
+    bool hitGround = false;
+    Vector3 normal = { 0.0f, 0.0f, 0.0f };
+    float penetration = 0.0f;
+};
 
 class CollisionManager {
 public:
-    Vector3 boxSize;
-    Vector3 offset;
+    CollisionManager() = default;
 
-    CollisionManager(Vector3 b, Vector3 o);
+    static BoundingBox MakeAABB(Vector3 center, Vector3 size, Vector3 offset = { 0.0f, 0.0f, 0.0f });
 
-    BoundingBox GetAABB(Vector3 position) const;
+    CollisionResult HandleGroundCollision(
+        Vector3& position,
+        Vector3& velocity,
+        Vector3 size,
+        Vector3 offset = { 0.0f, 0.0f, 0.0f },
+        float groundY = 0.0f,
+        float bounceDampening = 0.3f,
+        float groundFriction = 0.85f
+    ) const;
 
-    bool HandleGroundCollision(Vector3& position, Vector3& velocity, float groundY = 0.0f, float bounceDampening = 0.3f);
-    bool CheckObstacleCollision(Vector3 position, BoundingBox obstacle) const;
-    bool HandleWorldObstacles(Vector3& position, Vector3& velocity, const std::vector<BoundingBox>& obstacles) const;
-    float GetDistanceToGround(Vector3 position, const std::vector<BoundingBox>& obstacles, float maxDistance = 100.0f) const;
+    bool CheckBoxCollision(const BoundingBox& a, const BoundingBox& b) const;
+
+    CollisionResult HandleWorldObstacles(
+        Vector3& position,
+        Vector3& velocity,
+        Vector3 size,
+        Vector3 offset,
+        const std::vector<BoundingBox>& obstacles,
+        float bounceDampening = 0.2f
+    ) const;
+
+    float GetDistanceToGround(
+        Vector3 position,
+        const std::vector<BoundingBox>& obstacles,
+        float groundY = 0.0f,
+        float maxDistance = 100.0f
+    ) const;
 };
 
 #endif

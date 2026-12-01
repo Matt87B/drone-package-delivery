@@ -66,4 +66,7 @@ extern Vector3 motorHousingScale;
 extern Vector3 rotorShaftScale;
 extern Vector3 propScale;
 
+extern Vector3 droneSize;
+extern Vector3 droneOffset;
+
 #endif

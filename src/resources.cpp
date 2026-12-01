@@ -551,3 +551,8 @@ Vector3 landingGearScale = Vector3{ 0.9f, 0.5f, 1.0f };
 Vector3 motorHousingScale = Vector3{ 0.5f, 0.5f, 0.5f };
 Vector3 rotorShaftScale = Vector3{ 1.0f, 1.0f, 1.0f };
 Vector3 propScale       = Vector3{ 1.4f, 1.0f, 1.4f };
+
+
+// Collision boxes and offset
+Vector3 droneSize   = { 5.0f, 1.7f, 5.0f };
+Vector3 droneOffset = { 0.0f, 0.0f, 0.0f };

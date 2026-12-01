@@ -98,12 +98,6 @@ public:
 
     Quaternion GetOrientation() const;
     bool IsActive() const;
-
-    Vector3& GetPositionRef();
-    Vector3& GetVelocityRef();
-    Vector3 GetPosition() const;
-    Vector3 GetVelocity() const;
-
 };
 
 #endif

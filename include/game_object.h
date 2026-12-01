@@ -12,16 +12,25 @@ class GameObject {
 protected:
     Vector3 position;
     Vector3 velocity;
+    Vector3 boundsSize;
+    Vector3 boundsOffset;
     bool isStatic;
 
 public:
-    GameObject(Vector3 pos, bool staticObj = false);
+    GameObject(
+        Vector3 pos,
+        Vector3 size = { 1.0f, 1.0f, 1.0f },
+        Vector3 offset = { 0.0f, 0.0f, 0.0f },
+        bool staticObj = false
+    );
 
     virtual ~GameObject() = default;
 
-    virtual BoundingBox GetBoundingBox() const = 0;
-
+    virtual BoundingBox GetBoundingBox() const;
     virtual void OnCollision(const Vector3& bounceForce);
+
+    Vector3& GetPositionRef();
+    Vector3& GetVelocityRef();
 
     Vector3 GetPosition() const;
     void SetPosition(Vector3 pos);

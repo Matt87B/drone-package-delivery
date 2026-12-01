@@ -38,9 +38,11 @@ int main(void) {
     Camera3D orthoCamera    = CamUtils::InitOrtho();
 
     Drone drone(Vector3{ 0.0f, 5.0f, 0.0f });
+    Package package(Vector3{ 5.0f, 3.0f, 0.0f }, Vector3{ 1.0f, 1.0f, 1.0f }, 5.0f);
 
     // Collision box size + offset
-    CollisionManager collisionManager(Vector3{ 5.0f, 1.7f, 5.0f }, Vector3{ 0.0f, 0.0f, 0.0f });
+    CollisionManager collisionManager;
+
     
     std::vector<BoundingBox> worldObstacles = {
         BoundingBox{Vector3{ 4.0f, 0.0f, 4.0f }, Vector3{ 7.0f, 8.0f, 7.0f }},
@@ -58,6 +60,8 @@ int main(void) {
     Mesh rotorShaftMesh     = GenMeshCube(0.2f, 0.4f, 0.2f);
     Mesh propRightMesh      = CreateCustomMesh(propRightVertices, propRightNormals, propRightIndices);
     Mesh propLeftMesh       = CreateCustomMesh(propLeftVertices, propLeftNormals, propLeftIndices);
+    
+    Mesh packageMesh        = GenMeshCube(1.0f, 1.0f, 1.0f);
 
     // Models
     Model housingModel      = LoadModelFromMesh(housingMesh);
@@ -68,6 +72,8 @@ int main(void) {
     Model rotorShaftModel   = LoadModelFromMesh(rotorShaftMesh);
     Model propRightModel    = LoadModelFromMesh(propRightMesh);
     Model propLeftModel     = LoadModelFromMesh(propLeftMesh);
+
+    Model packageModel      = LoadModelFromMesh(packageMesh);
 
     DroneModels droneModels = {
         housingModel,
@@ -106,6 +112,9 @@ int main(void) {
     float feedHeight = VIEWPORT_HEIGHT/4;
     RenderTexture2D orthoFeed = LoadRenderTexture(feedWidth, feedHeight);
 
+    Image checkedImg = GenImageChecked(400, 400, 32, 32, GRAY, WHITE);
+    Texture2D texture = LoadTextureFromImage(checkedImg);
+
     // Game loop
     while (!WindowShouldClose()) {
         
@@ -129,9 +138,46 @@ int main(void) {
         drone.Update(pitchInput, yawInput, rollInput, throttleInput, dt);
 
         // Collision Logic
-        collisionManager.HandleGroundCollision(drone.GetPositionRef(), drone.GetVelocityRef());
-        collisionManager.HandleWorldObstacles(drone.GetPositionRef(), drone.GetVelocityRef(), worldObstacles);
+        collisionManager.HandleWorldObstacles(
+            drone.GetPositionRef(),
+            drone.GetVelocityRef(),
+            droneSize,
+            droneOffset,
+            worldObstacles,
+            0.2f
+        );
+
+        collisionManager.HandleGroundCollision(
+            drone.GetPositionRef(),
+            drone.GetVelocityRef(),
+            droneSize, droneOffset,
+            0.0f,
+            0.3f,
+            0.85f
+        );
+
         float altimeter = collisionManager.GetDistanceToGround(drone.GetPosition(), worldObstacles);
+
+        package.Update(dt);
+        if (!package.IsCarried()) {
+            collisionManager.HandleWorldObstacles(
+                package.GetPositionRef(),
+                package.GetVelocityRef(),
+                package.GetDimensions(),
+                Vector3{ 0.0f, 0.0f, 0.0f },
+                worldObstacles,
+                0.2f
+            );
+            collisionManager.HandleGroundCollision(
+                package.GetPositionRef(),
+                package.GetVelocityRef(),
+                package.GetDimensions(),
+                Vector3{ 0.0f, 0.0f, 0.0f },
+                0.0f,
+                0.3f,
+                0.85f
+            );
+        }
 
         // Camera follow logic
         CamUtils::UpdateCamera(camera, drone, dt);
@@ -165,10 +211,14 @@ int main(void) {
 
                 // Draw all 3D geometry
                 drone.Draw(droneModels, lighting);
+                package.Draw(&packageModel, texture, lighting, MatrixIdentity());
                 DrawGrid(100, 1.0f);
-                DrawBoundingBox(collisionManager.GetAABB(drone.GetPositionRef()), GREEN); // <------------------- FIX THIS DRONE BOX (Check collision horizontal)
-
-                for (const auto& box : worldObstacles) { DrawBoundingBox(box, RED); }
+                
+                DrawBoundingBox(drone.GetBoundingBox(), GREEN);
+                DrawBoundingBox(package.GetBoundingBox(), YELLOW);
+                for (const auto& box : worldObstacles) {
+                    DrawBoundingBox(box, RED);
+                }
                 
                 DrawSphere(lightPos, 0.5f, YELLOW);
                 

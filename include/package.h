@@ -8,28 +8,28 @@
 class Package : public GameObject {
 private:
     Vector3 acceleration;
-    Vector3 velocity;
     Vector3 dimensions;
     Quaternion orientation;
 
     float mass;
 
-    bool isActive = true;
+    bool isCarried = false;
 
     void UpdateKinematics(float dt);
 
 public:
     Package(Vector3 startPos = Vector3{ 5.0f, 3.0f, 0.0f }, Vector3 dim = Vector3{ 1.0f, 1.0f, 1.0f }, float m = 5.0f);
 
-    void Update(float pitchInput, float yawInput, float rollInput, float dt);
-    void Draw(Model *model, Texture2D texture, Shader lighting) const;
-    void ToggleActive();
+    void Update(float dt);
+    void Draw(Model *model, Texture2D texture, Shader lighting, const Matrix& parentWorld) const;
+    
 
-    BoundingBox GetBoundingBox() const override;
-
+    
+    void ToggleCarried();
+    bool IsCarried() const;
+    
+    Vector3 GetDimensions() const;
     void OnCollision(const Vector3& bounceForce) override;
-
-    bool IsActive() const;
 };
 
 

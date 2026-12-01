@@ -4,7 +4,7 @@
 #include "mesh_utils.h"
 #include "raylib.h"
 
-Drone::Drone(Vector3 startPos) : GameObject(startPos, false) {
+Drone::Drone(Vector3 startPos) : GameObject(startPos, droneSize, droneOffset, false) {
     acceleration    = Vector3Zero();
     orientation     = QuaternionIdentity();
 
@@ -212,11 +212,6 @@ void Drone::Draw(DroneModels& models, Shader lighting) const {
         
     }
 }
-
-Vector3& Drone::GetPositionRef() { return position; }
-Vector3& Drone::GetVelocityRef() { return velocity; }
-Vector3 Drone::GetPosition() const { return position; }
-Vector3 Drone::GetVelocity() const { return velocity; }
 
 Quaternion Drone::GetOrientation() const { return orientation; }
 bool Drone::IsActive() const { return isActive; }

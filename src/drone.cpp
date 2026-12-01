@@ -5,7 +5,6 @@
 #include "raylib.h"
 
 Drone::Drone(Vector3 startPos) : GameObject(startPos, false) {
-    velocity        = Vector3Zero();
     acceleration    = Vector3Zero();
     orientation     = QuaternionIdentity();
 

@@ -3,7 +3,7 @@
 #include "raylib.h"
 #include "raymath.h"
 
-GameObject::GameObject(Vector3 pos, bool staticObj) : position(pos), isStatic(staticObj) {}
+GameObject::GameObject(Vector3 pos, bool staticObj) : position(pos), velocity(Vector3Zero()), isStatic(staticObj) {}
 
 void GameObject::OnCollision(const Vector3& bounceForce) {
     if (!isStatic) {

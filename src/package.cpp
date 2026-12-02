@@ -41,7 +41,6 @@ std::vector<Package> CreateRandomPackages(int count, Vector3 minDim, Vector3 max
 
 Package::Package(Vector3 startPos, Vector3 dim, float m) : GameObject(startPos, dim, Vector3{ 0.0f, 0.0f, 0.0f }, false) {
     acceleration    = Vector3Zero();
-    orientation     = QuaternionIdentity();
 
     dimensions      = dim;
     isCarried       = false;

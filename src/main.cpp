@@ -9,7 +9,7 @@
 #include "mesh_utils.h"
 #include "mat_utils.h"
 #include "drone.h"
-#include "cam_utils.h"
+#include "game_camera.h"
 #include "collision_manager.h"
 #include "resources.h"
 #include "package.h"
@@ -19,8 +19,6 @@
 
 #define VIEWPORT_WIDTH 1280
 #define VIEWPORT_HEIGHT 960
-
-#define CAM_SMOOTH_SPEED 8.0f
 
 
 // Lighting uniforms
@@ -38,11 +36,14 @@ int main(void) {
     InitWindow(VIEWPORT_WIDTH, VIEWPORT_HEIGHT, "raylib - drone model");
 
     // Objects
-    Camera3D camera         = CamUtils::Init();
-    Camera3D orthoCamera    = CamUtils::InitOrtho();
 
     Drone drone(Vector3{ 0.0f, 5.0f, 0.0f });
-    std::vector<Package> packages = CreateRandomPackages(5, minPkgSize, maxPkgSize, 2.0f, 10.0f);
+
+
+    GameCamera camera(drone, Vector3{ 0.0f, 5.0f, -10.0f }, 8.0f, 45.0f, false);        // <---- Change cameras to be inheritance based, where the orthographic or projection camera is a child of the camera class
+    GameCamera orthoCamera(drone, Vector3{ 0.0f, 0.0f, 0.0f }, 8.0f, 15.0f, true);
+
+    std::vector<Package> packages = CreateRandomPackages(5, minPkgSize, maxPkgSize, 2.0f, 10.0f);  // <----- Add global variables for package and neighbourhood generation
     Tarmac tarmac(Vector3{ 0.0f, 0.0f, 25.0f }, 30.0f, 24.0f, 12, 10, 6.0f, 5.0f);
     // Collision box size + offset
     CollisionManager collisionManager;
@@ -51,9 +52,9 @@ int main(void) {
     Neighbourhood neighbourhood;
     neighbourhood.GenerateLayout(Vector3{ 0.0f, 0.0f, -45.0f }, 24.0f, 18.0f, 0.0f);
 
-    SetTargetFPS(120);
+    SetTargetFPS(120);                                                          // Add global variable here as well (maybe make an .env file of sorts?)
 
-    // Meshes
+    // Meshes                                                                   <------ ALL THIS NEEDS TO BE REFACTORED SOMEHOW
     Mesh housingMesh        = CreateCustomMesh(housingVertices, housingNormals, housingIndices);
     Mesh chassisMesh        = CreateCustomMesh(chassisVertices, chassisNormals, chassisIndices);
     Mesh armMesh            = CreateCustomMesh(armVertices, armNormals, armIndices);
@@ -109,7 +110,8 @@ int main(void) {
     int ambientLoc      = GetShaderLocation(lighting, "ambientStrength");
     int specularLoc     = GetShaderLocation(lighting, "specularStrength");
     int shininessLoc    = GetShaderLocation(lighting, "shininess");
-
+    
+    //                                                                          <------- Move feed code into a different file (maybe make an object for this)
     float feedWidth = VIEWPORT_WIDTH/6;
     float feedHeight = VIEWPORT_HEIGHT/4;
     RenderTexture2D orthoFeed = LoadRenderTexture(feedWidth, feedHeight);
@@ -164,9 +166,9 @@ int main(void) {
             0.85f
         );
 
-        float altimeter = collisionManager.GetDistanceToGround(drone.GetPosition(), neighbourhood.GetBoundingBoxes());
+        float altimeter = collisionManager.GetDistanceToGround(drone.GetPosition(), neighbourhood.GetBoundingBoxes());          // Move this somewhere else
 
-        for (Package& pkg : packages) {
+        for (Package& pkg : packages) {                                 // <--- FLOATS NEED TO BECOME CONSTANTS FOR READABILITY PURPOSES
             if (!pkg.IsCarried()) {
                 collisionManager.HandleWorldObstacles(
                     pkg.GetPositionRef(),
@@ -189,39 +191,36 @@ int main(void) {
         }
         
 
-        // Camera follow logic
-        CamUtils::UpdateCamera(camera, drone, dt);
-        CamUtils::UpdateOrthoCamera(orthoCamera, drone, dt);
+        // Camera Update
+        camera.Update(dt);
+        orthoCamera.Update(dt);
         
         // Toggle drone active
         if (IsKeyPressed(KEY_SPACE)) drone.ToggleActive();
 
         if (IsKeyPressed(KEY_HOME)) drone = Drone(Vector3{ 0.0f, 5.0f, 0.0f });
 
-        // Init shader uniforms
+        // Init shader uniforms                                                 <----- Need to make shaders object-oriented so that multiple shaders can be supported easily
         SetShaderValue(lighting, lightPosLoc, &lightPos, SHADER_UNIFORM_VEC3);
-        SetShaderValue(lighting, viewPosLoc, &camera.position, SHADER_UNIFORM_VEC3);
+        SetShaderValue(lighting, viewPosLoc, &camera.GetCamera3DRef().position, SHADER_UNIFORM_VEC3);
         SetShaderValue(lighting, ambientLoc, &ambientStrength, SHADER_UNIFORM_FLOAT);
         SetShaderValue(lighting, specularLoc, &specularStrength, SHADER_UNIFORM_FLOAT);
         SetShaderValue(lighting, shininessLoc, &shininess, SHADER_UNIFORM_FLOAT);
-
         
-        
-        BeginTextureMode(orthoFeed);
+        BeginTextureMode(orthoFeed);            // <----- All draw calls need to be moved to one universal draw() function
             ClearBackground(DARKGRAY);
 
-            BeginMode3D(orthoCamera);
+            BeginMode3D(orthoCamera.GetCamera3DRef());
                 DrawGrid(100, 1.0f);
             EndMode3D();
         EndTextureMode();
 
         BeginDrawing();
             ClearBackground(RAYWHITE);
-            BeginMode3D(camera);
+            BeginMode3D(camera.GetCamera3DRef());
 
                 // Draw all 3D geometry
                 drone.Draw(droneModels, lighting);
-                SetShaderValue(lighting, specularLoc, &tarmacSpecularStrength, SHADER_UNIFORM_FLOAT);
 
                 DrawBoundingBox(drone.GetBoundingBox(), GREEN);
                 tarmac.Draw(LoadShader(0, 0));

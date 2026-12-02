@@ -6,7 +6,6 @@
 
 Drone::Drone(Vector3 startPos) : GameObject(startPos, droneSize, droneOffset, false) {
     acceleration    = Vector3Zero();
-    orientation     = QuaternionIdentity();
 
     currentRoll = 0.0f;
     currentPitch = 0.0f;
@@ -213,5 +212,4 @@ void Drone::Draw(DroneModels& models, Shader lighting) const {
     }
 }
 
-Quaternion Drone::GetOrientation() const { return orientation; }
 bool Drone::IsActive() const { return isActive; }

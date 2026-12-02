@@ -9,7 +9,6 @@ class Package : public GameObject {
 private:
     Vector3 acceleration;
     Vector3 dimensions;
-    Quaternion orientation;
 
     float mass;
 

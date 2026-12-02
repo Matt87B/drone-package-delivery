@@ -29,4 +29,7 @@ void GameObject::SetPosition(Vector3 pos) { position = pos; }
 Vector3 GameObject::GetVelocity() const { return velocity; }
 void GameObject::SetVelocity(Vector3 vel) { velocity = vel; }
 
+Quaternion GameObject::GetOrientation() const { return orientation; }
+void GameObject::SetOrientation(Quaternion o) { orientation = o; }
+
 bool GameObject::IsStatic() const { return isStatic; }

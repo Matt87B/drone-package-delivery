@@ -5,11 +5,12 @@
 #include "raymath.h"
 
 inline constexpr float GRAVITY          = 9.81f;
-inline constexpr float HORIZONTAL_DRAG  = 0.01f;
-inline constexpr float VERTICAL_DRAG    = 0.00f;
+inline constexpr float HORIZONTAL_DRAG  = 0.15f;
+inline constexpr float VERTICAL_DRAG    = 0.15f;
 
 class GameObject {
 protected:
+    Quaternion orientation;
     Vector3 position;
     Vector3 velocity;
     Vector3 boundsSize;
@@ -37,6 +38,9 @@ public:
 
     Vector3 GetVelocity() const;
     void SetVelocity(Vector3 vel);
+
+    Quaternion GetOrientation() const;
+    void SetOrientation(Quaternion o);
     
     bool IsStatic() const;
 };

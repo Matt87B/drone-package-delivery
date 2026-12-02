@@ -61,7 +61,6 @@ typedef struct RotorShaft : DronePart {
 class Drone : public GameObject {
 private:
     Vector3 acceleration;
-    Quaternion orientation;
 
     float currentRoll   = 0.0f;
     float currentPitch  = 0.0f;
@@ -96,7 +95,6 @@ public:
 
     void OnCollision(const Vector3& bounceForce) override;
 
-    Quaternion GetOrientation() const;
     bool IsActive() const;
 };
 

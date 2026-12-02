@@ -8,7 +8,7 @@ out vec4 finalColor;
 
 uniform vec3 lightPos;
 uniform vec3 viewPos;
-uniform vec4 baseColor;
+uniform vec4 colDiffuse;
 
 uniform float ambientStrength;
 uniform float specularStrength;
@@ -21,11 +21,11 @@ void main() {
     vec3 R = reflect(-L, N);
 
     // Ambient
-    vec3 ambient = ambientStrength * baseColor.rgb;
+    vec3 ambient = ambientStrength * colDiffuse.rgb;
 
     // Diffuse
     float diff = max(dot(N, L), 0.0);
-    vec3 diffuse = diff * baseColor.rgb;
+    vec3 diffuse = diff * colDiffuse.rgb;
 
     // Specular
     float spec = 0.0;
@@ -37,5 +37,5 @@ void main() {
 
     vec3 result = ambient + diffuse + specular;
 
-    finalColor = vec4(result, baseColor.a) * fragColor;
+    finalColor = vec4(result, colDiffuse.a) * fragColor;
 }

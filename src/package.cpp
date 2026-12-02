@@ -68,7 +68,7 @@ void Package::Update(float dt) {
     UpdateKinematics(dt);
 }
 
-void Package::Draw(Model *model, Texture2D texture, Shader lighting, const Matrix& parentWorld) const {
+void Package::Draw(Model *model, Texture2D texture, const Matrix& parentWorld) const {
     if (model == nullptr) return;
     
     Matrix packageWorld = ParentChild(parentWorld, TRS(position, orientation, dimensions));
@@ -76,7 +76,7 @@ void Package::Draw(Model *model, Texture2D texture, Shader lighting, const Matri
     if (model->materialCount > 0) {
         SetMaterialTexture(&model->materials[0], MATERIAL_MAP_DIFFUSE, texture);
     }
-    DrawModelWithWorldMatrix(*model, packageWorld, lighting);
+    DrawModelWithWorldMatrix(*model, packageWorld);
 }
 
 void Package::ToggleCarried() { isCarried = !isCarried; }

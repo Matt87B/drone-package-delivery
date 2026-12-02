@@ -36,7 +36,7 @@ public:
 
     void LoadTextureFromFile(const char* imagePath, Shader lighting);
     void LoadProceduralTexture(Shader lighting);
-    void Draw(Shader lighting);
+    void Draw();
 
     float GetSurfaceY() const { return surfaceY; }
     BoundingBox GetBounds() const;

@@ -20,7 +20,7 @@ public:
     Package(Vector3 startPos = Vector3{ 5.0f, 3.0f, 0.0f }, Vector3 dim = Vector3{ 1.0f, 1.0f, 1.0f }, float m = 5.0f);
 
     void Update(float dt);
-    void Draw(Model *model, Texture2D texture, Shader lighting, const Matrix& parentWorld) const;
+    void Draw(Model *model, Texture2D texture, const Matrix& parentWorld) const;
     
     void ToggleCarried();
     bool IsCarried() const;

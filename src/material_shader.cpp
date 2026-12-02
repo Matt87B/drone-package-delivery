@@ -1,0 +1,40 @@
+#include "raylib.h"
+
+#include "material_shader.h"
+
+#include <string>
+#include <unordered_map>
+
+MaterialShader::MaterialShader(const char* vsPath, const char* fsPath) { shader = LoadShader(vsPath, fsPath); }
+
+MaterialShader::~MaterialShader() { if (shader.id > 0) UnloadShader(shader); }
+
+void MaterialShader::AttachTo(Model& model) const { model.materials[0].shader = shader; }
+
+void MaterialShader::AttachTo(std::initializer_list<Model*> models) const {
+    for (Model* m : models) { m->materials[0].shader = shader; }
+}
+
+void MaterialShader::AttachTo(Model& model, Color diffuseColor = WHITE) const {
+    model.materials[0].shader = shader;
+    model.materials[0].maps[MATERIAL_MAP_DIFFUSE].color = diffuseColor;
+}
+
+void MaterialShader::AttachTo(std::initializer_list<std::pair<Model*, Color>> entries) const {
+    for (auto [model, color] : entries) {
+        AttachTo(*model, color);
+    }
+}
+
+void MaterialShader::SetVec3(const std::string& name, Vector3 val) { SetShaderValue(shader, GetLoc(name), &val, SHADER_UNIFORM_VEC3); }
+void MaterialShader::SetFloat(const std::string& name, float val) { SetShaderValue(shader, GetLoc(name), &val, SHADER_UNIFORM_FLOAT); }
+
+Shader MaterialShader::GetRaw() const { return shader; }
+
+int MaterialShader::GetLoc(const std::string& name) {
+    auto it = locs.find(name);
+    if (it != locs.end()) return it->second;
+    int loc = GetShaderLocation(shader, name.c_str());
+    locs[name] = loc;
+    return loc;
+}

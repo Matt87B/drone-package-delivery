@@ -7,6 +7,7 @@ in vec4 vertexColor;
 
 uniform mat4 mvp;
 uniform mat4 matModel;
+uniform mat4 matNormal;
 
 out vec3 fragPos;
 out vec3 fragNormal;
@@ -17,7 +18,7 @@ void main() {
     fragPos = worldPos.xyz;
 
     // Correct normal transform for non-uniform scaling
-    fragNormal = mat3(transpose(inverse(matModel))) * vertexNormal;
+    fragNormal = normalize(vec3(matNormal * vec4(vertexNormal, 0.0)));
 
     fragColor = vertexColor;
     gl_Position = mvp * vec4(vertexPosition, 1.0);

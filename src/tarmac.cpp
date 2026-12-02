@@ -131,9 +131,9 @@ void Tarmac::LoadProceduralTexture(Shader lighting) {
     }
 }
 
-void Tarmac::Draw(Shader lighting) {
+void Tarmac::Draw() {
     if (!loaded) return;
-    DrawModelWithWorldMatrix(model, MatrixIdentity(), lighting);
+    DrawModelWithWorldMatrix(model, MatrixIdentity());
 }
 
 BoundingBox Tarmac::GetBounds() const {

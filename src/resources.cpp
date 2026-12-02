@@ -2,16 +2,6 @@
 #include "mesh_utils.h"
 #include "raylib.h"
 
-
-// Colours
-Color housingColor = Color{ 255, 255, 255, 255 };
-Color chassisColor = Color{ 128, 128, 128, 255 };
-Color armColor = Color{ 25, 31, 52, 255 };
-Color motorHousingColor = Color{ 0, 0, 0, 255 };
-Color rotorShaftColor = Color{ 25, 31, 52, 255 };
-Color propColor = Color{ 0, 0, 0, 255 };
-Color landingGearColor = Color{ 0, 0, 0, 255 };
-
 // Model vertices
 std::vector<Vector3> housingVertices = {
     // Top

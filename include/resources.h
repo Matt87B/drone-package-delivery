@@ -6,10 +6,6 @@
 #include "raylib.h"
 #include "raymath.h"
 
-
-extern const char* lightingVs;
-extern const char* lightingFs;
-
 extern Color housingColor;
 extern Color chassisColor;
 extern Color armColor;

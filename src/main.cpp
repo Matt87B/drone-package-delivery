@@ -90,8 +90,7 @@ int main(void) {
     };
 
     // Shader
-    Shader lighting = LoadShaderFromMemory(lightingVs, lightingFs);
-
+    Shader lighting = LoadShader("resources/shaders/drone.vs", "resources/shaders/drone.fs");
     housingModel.materials[0].shader        = lighting;
     chassisModel.materials[0].shader        = lighting;
     landingGearModel.materials[0].shader    = lighting;
@@ -223,7 +222,7 @@ int main(void) {
                 drone.Draw(droneModels, lighting);
 
                 DrawBoundingBox(drone.GetBoundingBox(), GREEN);
-                tarmac.Draw(LoadShader(0, 0));
+                tarmac.Draw(lighting);
                 neighbourhood.Draw(packageModel, packageTex, packageTex, lighting);
 
                 for (const Package& pkg : packages) {

@@ -119,10 +119,9 @@ void Tarmac::LoadProceduralTexture(Shader lighting) {
             ImageDrawPixel(&img, x, y, c);
         }
     }
-    
-    ImageDrawRectangleLines(&img, Rectangle{ 4.0f, 4.0f, 248.0f, 248.0f }, 1, LIGHTGRAY);
 
     texture = LoadTextureFromImage(img);
+    SetTextureWrap(texture, TEXTURE_WRAP_REPEAT);
     UnloadImage(img);
 
     if (model.materialCount > 0) {

@@ -9,15 +9,23 @@ MaterialShader::MaterialShader(const char* vsPath, const char* fsPath) { shader 
 
 MaterialShader::~MaterialShader() { if (shader.id > 0) UnloadShader(shader); }
 
-void MaterialShader::AttachTo(Model& model) const { model.materials[0].shader = shader; }
+void MaterialShader::AttachTo(Model& model) const {
+    model.materials[0].shader = shader;
+}
+
+void MaterialShader::AttachTo(Model& model, Color diffuseColor) const {
+    model.materials[0].shader = shader;
+    model.materials[0].maps[MATERIAL_MAP_DIFFUSE].color = diffuseColor;
+}
+
+void MaterialShader::AttachTo(Model& model, Texture2D diffuseTex, Color diffuseColor) const {
+    model.materials[0].shader = shader;
+    model.materials[0].maps[MATERIAL_MAP_DIFFUSE].texture = diffuseTex;
+    model.materials[0].maps[MATERIAL_MAP_DIFFUSE].color = diffuseColor;
+}
 
 void MaterialShader::AttachTo(std::initializer_list<Model*> models) const {
     for (Model* m : models) { m->materials[0].shader = shader; }
-}
-
-void MaterialShader::AttachTo(Model& model, Color diffuseColor = WHITE) const {
-    model.materials[0].shader = shader;
-    model.materials[0].maps[MATERIAL_MAP_DIFFUSE].color = diffuseColor;
 }
 
 void MaterialShader::AttachTo(std::initializer_list<std::pair<Model*, Color>> entries) const {
@@ -28,6 +36,7 @@ void MaterialShader::AttachTo(std::initializer_list<std::pair<Model*, Color>> en
 
 void MaterialShader::SetVec3(const std::string& name, Vector3 val) { SetShaderValue(shader, GetLoc(name), &val, SHADER_UNIFORM_VEC3); }
 void MaterialShader::SetFloat(const std::string& name, float val) { SetShaderValue(shader, GetLoc(name), &val, SHADER_UNIFORM_FLOAT); }
+void MaterialShader::SetTexture(const std::string& name, Texture2D tex) { SetShaderValueTexture(shader, GetLoc(name), tex); }
 
 Shader MaterialShader::GetRaw() const { return shader; }
 

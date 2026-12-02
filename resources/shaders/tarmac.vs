@@ -3,20 +3,19 @@
 in vec3 vertexPosition;
 in vec2 vertexTexCoord;
 in vec3 vertexNormal;
-in vec4 vertexColor;
 
 uniform mat4 mvp;
+uniform mat4 matModel;
+uniform mat4 matNormal;
 
-// Output vertex attributes (passed to the fragment shader)
+out vec3 fragPos;
+out vec3 fragNormal;
 out vec2 fragTexCoord;
-out vec4 fragColor;
 
-void main()
-{
-    // Pass texture coordinates and vertex color to the fragment shader
+void main() {
+    fragPos = vec3(matModel * vec4(vertexPosition, 1.0));
+    fragNormal = normalize(vec3(matNormal * vec4(vertexNormal, 0.0)));
     fragTexCoord = vertexTexCoord;
-    fragColor = vertexColor;
 
-    // Calculate final screen position
     gl_Position = mvp * vec4(vertexPosition, 1.0);
 }

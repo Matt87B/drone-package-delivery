@@ -25,7 +25,7 @@ void DrawAxes(float len, Vector3 pos, Vector3 rot) {
 }
 
 // Draw model relative to a world matrix
-void DrawModelWithWorldMatrix(Model& model, const Matrix& world, Shader shader, Color tint) {
+void DrawModelWithWorldMatrix(Model& model, const Matrix& world, Color tint) {
     Matrix prev = model.transform;
     model.transform = world;
 
@@ -37,10 +37,7 @@ void DrawModelWithWorldMatrix(Model& model, const Matrix& world, Shader shader, 
         tint.a / 255.0f
     };
 
-    int baseColorLoc = GetShaderLocation(shader, "baseColor");
-    SetShaderValue(shader, baseColorLoc, color, SHADER_UNIFORM_VEC4);
-
-    DrawModel(model, Vector3{ 0.0f, 0.0f, 0.0f }, 1.0f, WHITE);
+    DrawModel(model, Vector3Zero(), 1.0f, WHITE);
 
     model.transform = prev;
 }

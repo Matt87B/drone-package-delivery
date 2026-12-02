@@ -43,7 +43,6 @@ typedef struct DronePart {
     Vector3 position; // Position relative to parent position
     Vector3 rotation; // Pitch, Yaw, Roll
     Vector3 scale = Vector3{ 1.0f, 1.0f, 1.0f };
-    Color color;
 } DronePart;
 
 typedef struct RotorShaft : DronePart {
@@ -88,7 +87,7 @@ public:
     Drone(Vector3 startPos = Vector3{ 0.0f, 5.0f, 0.0f });
 
     void Update(float pitchInput, float yawInput, float rollInput, float throttleInput, float dt);
-    void Draw(DroneModels& models, Shader lighting) const;
+    void Draw(DroneModels& models) const;
     void ToggleActive();
     
     BoundingBox GetBoundingBox() const override;

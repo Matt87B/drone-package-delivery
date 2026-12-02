@@ -22,23 +22,19 @@ void Drone::InitParts() {
     chassis.position  = chassisPosition;
     chassis.rotation  = chassisRotation;
     chassis.scale     = chassisScale;
-    chassis.color     = chassisColor;
 
     housing.position  = housingPosition;
     housing.rotation  = housingRotation;
     housing.scale     = housingScale;
-    housing.color     = housingColor;
 
     landingGear.position  = landingGearPosition;
     landingGear.rotation  = landingGearRotation;
     landingGear.scale     = landingGearScale;
-    landingGear.color     = landingGearColor;
 
     for (int i = 0; i < 4; i++) {
         arms[i].position    = armPositions[i];
         arms[i].rotation    = armRotations[i];
         arms[i].scale       = armScale;
-        arms[i].color       = armColor;
     }
 
 
@@ -46,14 +42,12 @@ void Drone::InitParts() {
         motorHousings[i].position   = motorHousingPositions[i];
         motorHousings[i].rotation   = motorHousingRotations[i];
         motorHousings[i].scale      = motorHousingScale;
-        motorHousings[i].color      = motorHousingColor;
     }
 
     for (int i = 0; i < 4; i++) {
         rotorShafts[i].position     = rotorShaftPositions[i];
         rotorShafts[i].rotation     = rotorShaftRotations[i];
         rotorShafts[i].scale        = rotorShaftScale;
-        rotorShafts[i].color        = rotorShaftColor;
     }
     rotorShafts[0].spinDirection = -1.0f;
     rotorShafts[1].spinDirection = -1.0f;
@@ -64,14 +58,12 @@ void Drone::InitParts() {
         propRights[i].position  = propRightPositions[i];
         propRights[i].rotation  = propRightRotations[i];
         propRights[i].scale     = propScale;
-        propRights[i].color     = propColor;
     }
 
     for (int i = 0; i < 4; i++) {
         propLefts[i].position   = propLeftPositions[i];
         propLefts[i].rotation   = propLeftRotations[i];
         propLefts[i].scale      = propScale;
-        propLefts[i].color      = propColor;
     }
 }
 
@@ -175,7 +167,7 @@ void Drone::OnCollision(const Vector3& bounceForce) {
     GameObject::OnCollision(bounceForce);
 }
 
-void Drone::Draw(DroneModels& models, Shader lighting) const {
+void Drone::Draw(DroneModels& models) const {
     DrawAxes(3.0f, position, Vector3{ currentPitch, currentYaw, currentRoll });
 
     Matrix worldRoot        = MatrixIdentity();
@@ -184,9 +176,9 @@ void Drone::Draw(DroneModels& models, Shader lighting) const {
     Matrix chassisWorld     = ParentChild(housingWorld, TRS(chassis.position, chassis.rotation, chassis.scale));
     Matrix landingGearWorld = ParentChild(housingWorld, TRS(landingGear.position, landingGear.rotation, landingGear.scale));
 
-    DrawModelWithWorldMatrix(models.housing, housingWorld, lighting, housing.color);
-    DrawModelWithWorldMatrix(models.chassis, chassisWorld, lighting, chassis.color);
-    DrawModelWithWorldMatrix(models.landingGear, landingGearWorld, lighting, landingGear.color);
+    DrawModelWithWorldMatrix(models.housing, housingWorld);
+    DrawModelWithWorldMatrix(models.chassis, chassisWorld);
+    DrawModelWithWorldMatrix(models.landingGear, landingGearWorld);
 
     for (int i = 0; i < 4; i++) {
         Matrix armWorld         = ParentChild(housingWorld, TRS(arms[i].position, arms[i].rotation, arms[i].scale));
@@ -195,19 +187,19 @@ void Drone::Draw(DroneModels& models, Shader lighting) const {
         if (i == 0 || i == 1) {
             for (int j = 0; j < 2; j++) {
                 Matrix propRightWorld   = ParentChild(shaftWorld, TRS(propRights[j].position, propRights[j].rotation, propRights[j].scale));
-                DrawModelWithWorldMatrix(models.propRight, propRightWorld, lighting, propRights[j].color);
+                DrawModelWithWorldMatrix(models.propRight, propRightWorld);
             }
         }
         if (i == 2 || i == 3) {
             for (int j = 0; j < 2; j++) {
                 Matrix propLeftWorld    = ParentChild(shaftWorld, TRS(propLefts[j].position, propLefts[j].rotation, propLefts[j].scale));
-                DrawModelWithWorldMatrix(models.propLeft, propLeftWorld, lighting, propLefts[j].color);
+                DrawModelWithWorldMatrix(models.propLeft, propLeftWorld);
             }
         }
 
-        DrawModelWithWorldMatrix(models.arm, armWorld, lighting, arms[i].color);
-        DrawModelWithWorldMatrix(models.motorHousing, motorWorld, lighting, motorHousings[i].color);
-        DrawModelWithWorldMatrix(models.rotorShaft, shaftWorld, lighting, rotorShafts[i].color);
+        DrawModelWithWorldMatrix(models.arm, armWorld);
+        DrawModelWithWorldMatrix(models.motorHousing, motorWorld);
+        DrawModelWithWorldMatrix(models.rotorShaft, shaftWorld);
         
     }
 }

@@ -21,7 +21,7 @@
 #define VIEWPORT_HEIGHT 960
 
 
-// Lighting uniforms
+// droneLighting uniforms
 Vector3 lightPos = { 20.0f, 20.0f, 20.0f };
 
 float ambientStrength   = 0.4f;
@@ -78,7 +78,7 @@ int main(void) {
 
     Model packageModel      = LoadModelFromMesh(packageMesh);
 
-    DroneModels droneModels = {
+    DroneModels droneModels = {                 // <----- Change this to some kind of array for iteration
         housingModel,
         chassisModel,
         landingGearModel,
@@ -90,32 +90,33 @@ int main(void) {
     };
 
     // Shader
-    Shader lighting = LoadShader("resources/shaders/drone.vs", "resources/shaders/drone.fs");
-    housingModel.materials[0].shader        = lighting;
-    chassisModel.materials[0].shader        = lighting;
-    landingGearModel.materials[0].shader    = lighting;
-    armModel.materials[0].shader            = lighting;
-    motorHousingModel.materials[0].shader   = lighting;
-    rotorShaftModel.materials[0].shader     = lighting;
-    propRightModel.materials[0].shader      = lighting;
-    propLeftModel.materials[0].shader       = lighting;
+    Shader droneLighting = LoadShader("resources/shaders/drone.vs", "resources/shaders/drone.fs");
 
-    int baseColorLoc = GetShaderLocation(lighting, "baseColor");
+    housingModel.materials[0].shader        = droneLighting;
+    chassisModel.materials[0].shader        = droneLighting;
+    landingGearModel.materials[0].shader    = droneLighting;
+    armModel.materials[0].shader            = droneLighting;
+    motorHousingModel.materials[0].shader   = droneLighting;
+    rotorShaftModel.materials[0].shader     = droneLighting;
+    propRightModel.materials[0].shader      = droneLighting;
+    propLeftModel.materials[0].shader       = droneLighting;
 
-    // Lighting
+    int baseColorLoc = GetShaderLocation(droneLighting, "baseColor");
 
-    int lightPosLoc     = GetShaderLocation(lighting, "lightPos");
-    int viewPosLoc      = GetShaderLocation(lighting, "viewPos");
-    int ambientLoc      = GetShaderLocation(lighting, "ambientStrength");
-    int specularLoc     = GetShaderLocation(lighting, "specularStrength");
-    int shininessLoc    = GetShaderLocation(lighting, "shininess");
+    // droneLighting
+
+    int lightPosLoc     = GetShaderLocation(droneLighting, "lightPos");
+    int viewPosLoc      = GetShaderLocation(droneLighting, "viewPos");
+    int ambientLoc      = GetShaderLocation(droneLighting, "ambientStrength");
+    int specularLoc     = GetShaderLocation(droneLighting, "specularStrength");
+    int shininessLoc    = GetShaderLocation(droneLighting, "shininess");
     
     //                                                                          <------- Move feed code into a different file (maybe make an object for this)
     float feedWidth = VIEWPORT_WIDTH/6;
     float feedHeight = VIEWPORT_HEIGHT/4;
     RenderTexture2D orthoFeed = LoadRenderTexture(feedWidth, feedHeight);
 
-    tarmac.LoadProceduralTexture(lighting);
+    tarmac.LoadProceduralTexture(droneLighting);
 
     Image checkedImg = GenImageChecked(400, 400, 32, 32, GRAY, WHITE);
     Texture2D packageTex = LoadTextureFromImage(checkedImg);
@@ -200,11 +201,11 @@ int main(void) {
         if (IsKeyPressed(KEY_HOME)) drone = Drone(Vector3{ 0.0f, 5.0f, 0.0f });
 
         // Init shader uniforms                                                 <----- Need to make shaders object-oriented so that multiple shaders can be supported easily
-        SetShaderValue(lighting, lightPosLoc, &lightPos, SHADER_UNIFORM_VEC3);
-        SetShaderValue(lighting, viewPosLoc, &camera.GetCamera3DRef().position, SHADER_UNIFORM_VEC3);
-        SetShaderValue(lighting, ambientLoc, &ambientStrength, SHADER_UNIFORM_FLOAT);
-        SetShaderValue(lighting, specularLoc, &specularStrength, SHADER_UNIFORM_FLOAT);
-        SetShaderValue(lighting, shininessLoc, &shininess, SHADER_UNIFORM_FLOAT);
+        SetShaderValue(droneLighting, lightPosLoc, &lightPos, SHADER_UNIFORM_VEC3);
+        SetShaderValue(droneLighting, viewPosLoc, &camera.GetCamera3DRef().position, SHADER_UNIFORM_VEC3);
+        SetShaderValue(droneLighting, ambientLoc, &ambientStrength, SHADER_UNIFORM_FLOAT);
+        SetShaderValue(droneLighting, specularLoc, &specularStrength, SHADER_UNIFORM_FLOAT);
+        SetShaderValue(droneLighting, shininessLoc, &shininess, SHADER_UNIFORM_FLOAT);
         
         BeginTextureMode(orthoFeed);            // <----- All draw calls need to be moved to one universal draw() function
             ClearBackground(DARKGRAY);
@@ -219,14 +220,14 @@ int main(void) {
             BeginMode3D(camera.GetCamera3DRef());
 
                 // Draw all 3D geometry
-                drone.Draw(droneModels, lighting);
+                drone.Draw(droneModels, droneLighting);
 
                 DrawBoundingBox(drone.GetBoundingBox(), GREEN);
-                tarmac.Draw(lighting);
-                neighbourhood.Draw(packageModel, packageTex, packageTex, lighting);
+                tarmac.Draw(droneLighting);
+                neighbourhood.Draw(packageModel, packageTex, packageTex, droneLighting);
 
                 for (const Package& pkg : packages) {
-                    pkg.Draw(&packageModel, packageTex, lighting, MatrixIdentity());
+                    pkg.Draw(&packageModel, packageTex, droneLighting, MatrixIdentity());
                     DrawBoundingBox(pkg.GetBoundingBox(), YELLOW);
                 }
                 

@@ -75,9 +75,31 @@ Mesh CreateCustomMesh(const std::vector<Vector3>& vertices, const std::vector<Ve
         }
     }
     mesh.texcoords = (float*)MemAlloc(mesh.vertexCount * 2 * sizeof(float));
-    UploadMesh(&mesh, false);
-    
+
     return mesh;
+}
+
+// Apply a decal to a mesh
+void ApplyDecalTexCoords(Mesh& mesh, const std::vector<VertexUV>& mappings) {
+    if (mesh.vertexCount <= 0) return;
+    
+    if (mesh.texcoords2 == nullptr) {
+        mesh.texcoords2 = static_cast<float*>(MemAlloc(mesh.vertexCount * 2 * sizeof(float)));
+    }
+
+    // Set all vertices to be outside the [1.0, 0.0] bounds
+    for (int i = 0; i < mesh.vertexCount; i++) {
+        mesh.texcoords2[i * 2 + 0] = -1.0f;
+        mesh.texcoords2[i * 2 + 1] = -1.0f;
+    }
+
+    // Assign UVs per vertex index
+    for (const auto& entry : mappings) {
+        if (entry.vertexIndex >= 0 && entry.vertexIndex < mesh.vertexCount) {
+            mesh.texcoords2[entry.vertexIndex * 2 + 0] = entry.uv.x;
+            mesh.texcoords2[entry.vertexIndex * 2 + 1] = entry.uv.y;
+        }
+    }
 }
 
 // Generate indices for unshared vertices

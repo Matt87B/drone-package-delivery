@@ -21,12 +21,14 @@ public:
     void AttachTo(Model& model) const;
     void AttachTo(std::initializer_list<Model*> models) const;
     void AttachTo(Model& model, Color diffuseColor = WHITE) const;
-    void AttachTo(Model& model, Texture2D diffuseTex, Color diffuseColor = WHITE) const;
+    void AttachTo(Model& model, Texture2D diffuseTex, int slot = MATERIAL_MAP_DIFFUSE, Color diffuseColor = WHITE) const;
     void AttachTo(std::initializer_list<std::pair<Model*, Color>> entries) const;
 
     void SetVec3(const std::string& name, Vector3 val);
     void SetFloat(const std::string& name, float val);
     void SetTexture(const std::string& name, Texture2D tex);
+
+    void AttachDecal(Model& model, Texture2D decalTex, Color diffuseColor = WHITE, const std::string& decalUniformName = "decalTex");
 
     Shader GetRaw() const;
 };

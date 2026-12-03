@@ -51,18 +51,21 @@ Model propRightModel;
 Model propLeftModel;
 Model packageModel;
 
-// Game Objects
-std::optional<Drone> drone;
+// Structs
+
+SceneLighting lighting;
 DroneModels droneModels;
 
+// Game Objects
+
+std::optional<Drone> drone;
 std::optional<GameCamera> camera;        // <---- Change cameras to be inheritance based, where the orthographic or projection camera is a child of the camera class
 std::optional<GameCamera> orthoCamera;
+std::optional<Tarmac> tarmac;
 
 std::vector<Package> packages = CreateRandomPackages(5, minPkgSize, maxPkgSize, 2.0f, 10.0f);  // <----- Add global variables for package and neighbourhood generation
 
-std::optional<Tarmac> tarmac;
 CollisionManager collisionManager;
-
 Neighbourhood neighbourhood;
 
 // Images
@@ -70,6 +73,7 @@ Image checkedImg;
 
 // Textures
 Texture2D packageTex;
+Texture2D housingDecalTex;
 
 // Shader Wrappers
 std::optional<MaterialShader> droneShader;
@@ -97,12 +101,23 @@ void LoadStructs() {
     };
 }
 
+void UploadMeshes() {
+    UploadMesh(&housingMesh, false);
+    UploadMesh(&chassisMesh, false);
+    UploadMesh(&landingGearMesh, false);
+    UploadMesh(&armMesh, false);
+    UploadMesh(&propRightMesh, false);
+    UploadMesh(&propLeftMesh, false);
+}
+
 void LoadImages() {
     checkedImg = GenImageChecked(400, 400, 32, 32, GRAY, WHITE);
 }
 
 void LoadTextures() {
     packageTex = LoadTextureFromImage(checkedImg);
+    housingDecalTex = LoadTexture("resources/textures/housing_decal.png");
+    SetTextureWrap(housingDecalTex, TEXTURE_WRAP_CLAMP);
 }
 
 void LoadMeshes() {
@@ -115,6 +130,18 @@ void LoadMeshes() {
     propRightMesh      = CreateCustomMesh(propRightVertices, propRightNormals, propRightIndices);
     propLeftMesh       = CreateCustomMesh(propLeftVertices, propLeftNormals, propLeftIndices);
     packageMesh        = GenMeshCube(1.0f, 1.0f, 1.0f);
+}
+
+void LoadDecals() {
+    ApplyDecalTexCoords(housingMesh, {
+        { 0, { 0.0f, 0.0f } }, // back-left
+        { 1, { 0.0f, 1.0f } }, // front-left
+        { 2, { 1.0f, 0.0f } }, // back-right
+
+        { 3, { 1.0f, 0.0f } }, // back-right
+        { 4, { 0.0f, 1.0f } }, // front-left
+        { 5, { 1.0f, 1.0f } }  // front-right
+    });
 }
 
 void LoadModels() {
@@ -137,6 +164,7 @@ void LoadShaders() {
 }
 
 void Draw3D() {
+    
     drone->Draw(droneModels);
     tarmac->Draw();
     neighbourhood.Draw(packageModel);
@@ -153,30 +181,31 @@ int main(void) {
     InitWindow(VIEWPORT_WIDTH, VIEWPORT_HEIGHT, "raylib - drone model");
 
     LoadImages();
-    LoadTextures();
-
     LoadMeshes();
-    LoadModels();
+    LoadDecals();
 
-    LoadStructs();
-    LoadObjects();
-    
+
+    UploadMeshes();
+
+    LoadModels();
+    LoadTextures();
     LoadShaders();
+
+    LoadObjects();
     
     neighbourhood.GenerateLayout(Vector3{ 0.0f, 0.0f, -45.0f }, 24.0f, 18.0f, 0.0f);
 
     SetTargetFPS(120);                                                          // Add global variable here as well (maybe make an .env file of sorts?)
     
-
+    // Set shader values
     droneShader->SetFloat("specularStrength", 0.50f);
     droneShader->SetFloat("shininess", 200.0f);
     droneShader->AttachTo({
-        { &housingModel, WHITE },
         { &chassisModel, GRAY },
         { &landingGearModel, DARKGRAY },
         { &armModel, DARKGRAY },
-        { &motorHousingModel, WHITE },
-        { &rotorShaftModel, BLACK },
+        { &motorHousingModel, BLACK },
+        { &rotorShaftModel, GRAY },
         { &propRightModel, BLACK },
         { &propLeftModel, BLACK }
     });
@@ -186,10 +215,13 @@ int main(void) {
 
     tarmacShader->SetFloat("uTileScale", 0.05f);
 
+    decalShader->SetFloat("specularStrength", 0.50f);
+    decalShader->SetFloat("shininess", 200.0f);
+    decalShader->AttachDecal(housingModel, housingDecalTex, WHITE, "decalTex");
+
     tarmac->LoadProceduralTexture(tarmacShader->GetRaw());
 
-
-    SceneLighting lighting;
+    LoadStructs();
 
     //                                                                          <------- Move feed code into a different file (maybe make an object for this)
     float feedWidth = VIEWPORT_WIDTH/6;
@@ -269,7 +301,7 @@ int main(void) {
         }
         
         // Set shader values every frame
-        lighting.ApplyTo({ &*droneShader, &*pkgShader, &*tarmacShader }, lightPos, camera->GetCamera3DRef().position, ambientStrength);
+        lighting.ApplyTo({ &*droneShader, &*pkgShader, &*tarmacShader, &*decalShader }, lightPos, camera->GetCamera3DRef().position, ambientStrength);
         pkgShader->SetFloat("uTime", static_cast<float>(GetTime()));
 
         BeginTextureMode(orthoFeed);
@@ -285,6 +317,7 @@ int main(void) {
             ClearBackground(RAYWHITE);
             BeginMode3D(camera->GetCamera3DRef());
                 // My 3D Draw call
+                
                 Draw3D();
             EndMode3D();
 

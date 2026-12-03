@@ -6,14 +6,12 @@ in vec2 fragDecalTexCoord;   //Decal texture coordinates output by the decal.vs 
 in vec3 fragNormal;
 in vec4 fragColor;
 
-
 uniform sampler2D texture0;
 uniform vec4 colDiffuse;
 
 uniform sampler2D decalTex;     // My decal texture
 uniform vec3 viewPos;
 uniform vec3 lightPos;
-uniform vec3 lightColor;
 uniform float ambientStrength;
 uniform float specularStrength;
 uniform float shininess;
@@ -38,15 +36,15 @@ void main() {
     vec3 R = reflect(-L, N);
 
     // Ambient lighting
-    vec3 ambient = ambientStrength * lightColor * surfaceColor;
+    vec3 ambient = ambientStrength * surfaceColor;
 
     // Diffuse lighting
     float diff = max(dot(N, L), 0.0);
-    vec3 diffuse = diff * lightColor * surfaceColor;
+    vec3 diffuse = diff * surfaceColor;
 
     // Specular lighting
     float spec = pow(max(dot(V, R), 0.0), max(shininess, 1.0));
-    vec3 specular = specularStrength * spec * lightColor;
+    vec3 specular = specularStrength * spec * vec3(1.0, 1.0, 1.0);
 
     // Combine all of them into a final color
     finalColor = vec4(ambient + diffuse + specular, alpha);

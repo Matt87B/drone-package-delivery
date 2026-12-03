@@ -168,7 +168,7 @@ void Drone::OnCollision(const Vector3& bounceForce) {
 }
 
 void Drone::Draw(DroneModels& models) const {
-
+    
     Matrix worldRoot        = MatrixIdentity();
     Matrix droneWorld       = ParentChild(worldRoot, TRS(position, orientation, Vector3{ 1.0f, 1.0f, 1.0f }));
     Matrix housingWorld     = ParentChild(droneWorld, TRS(housing.position, housing.rotation, housing.scale));

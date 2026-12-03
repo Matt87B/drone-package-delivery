@@ -24,6 +24,11 @@
 #define VIEWPORT_WIDTH 1280
 #define VIEWPORT_HEIGHT 960
 
+
+// Temporary constants for debugging purposes (Move these somewhere else later)
+Vector3 lightPos = { 20.0f, 20.0f, 20.0f };
+float ambientStrength = 0.4f;
+
 // Meshes                                                                   <------ ALL THIS NEEDS TO BE REFACTORED SOMEHOW
 Mesh housingMesh;
 Mesh chassisMesh;
@@ -70,6 +75,7 @@ Texture2D packageTex;
 std::optional<MaterialShader> droneShader;
 std::optional<MaterialShader> pkgShader;
 std::optional<MaterialShader> tarmacShader;
+std::optional<MaterialShader> decalShader;
 
 void LoadObjects() {
     drone.emplace(Vector3{ 0.0f, 5.0f, 0.0f });
@@ -108,7 +114,6 @@ void LoadMeshes() {
     rotorShaftMesh     = GenMeshCube(0.2f, 0.4f, 0.2f);
     propRightMesh      = CreateCustomMesh(propRightVertices, propRightNormals, propRightIndices);
     propLeftMesh       = CreateCustomMesh(propLeftVertices, propLeftNormals, propLeftIndices);
-
     packageMesh        = GenMeshCube(1.0f, 1.0f, 1.0f);
 }
 
@@ -121,7 +126,6 @@ void LoadModels() {
     rotorShaftModel   = LoadModelFromMesh(rotorShaftMesh);
     propRightModel    = LoadModelFromMesh(propRightMesh);
     propLeftModel     = LoadModelFromMesh(propLeftMesh);
-
     packageModel      = LoadModelFromMesh(packageMesh);
 }
 
@@ -129,6 +133,7 @@ void LoadShaders() {
     droneShader.emplace("resources/shaders/drone.vs", "resources/shaders/drone.fs");
     pkgShader.emplace("resources/shaders/package.vs", "resources/shaders/package.fs");
     tarmacShader.emplace("resources/shaders/tarmac.vs", "resources/shaders/tarmac.fs");
+    decalShader.emplace("resources/shaders/decal.vs", "resources/shaders/decal.fs");
 }
 
 void Draw3D() {
@@ -263,8 +268,8 @@ int main(void) {
             }
         }
         
-        // Set shader values
-        lighting.ApplyTo({ &*droneShader, &*pkgShader, &*tarmacShader }, camera->GetCamera3DRef().position);
+        // Set shader values every frame
+        lighting.ApplyTo({ &*droneShader, &*pkgShader, &*tarmacShader }, lightPos, camera->GetCamera3DRef().position, ambientStrength);
         pkgShader->SetFloat("uTime", static_cast<float>(GetTime()));
 
         BeginTextureMode(orthoFeed);

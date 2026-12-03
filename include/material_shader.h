@@ -32,10 +32,7 @@ public:
 };
 
 struct SceneLighting {
-    Vector3 lightPos = { 20.0f, 20.0f, 20.0f };
-    float ambientStrength = 0.4f;
-
-    void ApplyTo(std::initializer_list<MaterialShader*> shaders, Vector3 cameraPos) const {
+    void ApplyTo(std::initializer_list<MaterialShader*> shaders, Vector3 lightPos, Vector3 cameraPos, float ambientStrength) const {
         for (MaterialShader* s : shaders) {
             s->SetVec3("lightPos", lightPos);
             s->SetVec3("viewPos", cameraPos);

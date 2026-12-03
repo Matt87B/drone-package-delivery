@@ -75,25 +75,17 @@ std::vector<BoundingBox> Neighbourhood::GetBoundingBoxes() const {
     return boxes;
 }
 
-void Neighbourhood::Draw(Model& unitCubeModel, Texture2D wallTex, Texture2D roofTex) const {
+void Neighbourhood::Draw(Model& unitCubeModel) const {
     if (unitCubeModel.meshCount == 0) return;
 
     for (const House& h : houses) {
         Vector3 bodyCenter = { h.position.x, h.position.y + h.bodySize.y * 0.5f, h.position.z };
         Matrix bodyMat = TRS(bodyCenter, QuaternionIdentity(), h.bodySize);
-        
-        if (unitCubeModel.materialCount > 0) {
-            SetMaterialTexture(&unitCubeModel.materials[0], MATERIAL_MAP_DIFFUSE, wallTex);
-        }
        
         DrawModelWithWorldMatrix(unitCubeModel, bodyMat);
 
         Vector3 padCenter = { h.position.x, h.roofTopY - h.roofPadSize.y * 0.5f, h.position.z };
         Matrix padMat = TRS(padCenter, QuaternionIdentity(), h.roofPadSize);
-        
-        if (unitCubeModel.materialCount > 0) {
-            SetMaterialTexture(&unitCubeModel.materials[0], MATERIAL_MAP_DIFFUSE, roofTex);
-        }
         
         DrawModelWithWorldMatrix(unitCubeModel, padMat);
 

@@ -68,14 +68,11 @@ void Package::Update(float dt) {
     UpdateKinematics(dt);
 }
 
-void Package::Draw(Model *model, Texture2D texture, const Matrix& parentWorld) const {
+void Package::Draw(Model *model, const Matrix& parentWorld) const {
     if (model == nullptr) return;
     
     Matrix packageWorld = ParentChild(parentWorld, TRS(position, orientation, dimensions));
 
-    if (model->materialCount > 0) {
-        SetMaterialTexture(&model->materials[0], MATERIAL_MAP_DIFFUSE, texture);
-    }
     DrawModelWithWorldMatrix(*model, packageWorld);
 }
 

@@ -1,5 +1,6 @@
 // C++ imports
 #include <vector>
+#include <optional>
 
 // Raylib imports
 #include "raylib.h"
@@ -23,56 +24,62 @@
 #define VIEWPORT_WIDTH 1280
 #define VIEWPORT_HEIGHT 960
 
-// Main
-int main(void) {
+// Meshes                                                                   <------ ALL THIS NEEDS TO BE REFACTORED SOMEHOW
+Mesh housingMesh;
+Mesh chassisMesh;
+Mesh armMesh;
+Mesh motorHousingMesh;
+Mesh landingGearMesh;
+Mesh rotorShaftMesh;
+Mesh propRightMesh;
+Mesh propLeftMesh;
+Mesh packageMesh;
 
-    SetConfigFlags(FLAG_MSAA_4X_HINT);
-    InitWindow(VIEWPORT_WIDTH, VIEWPORT_HEIGHT, "raylib - drone model");
+// Models
+Model housingModel;
+Model chassisModel;
+Model landingGearModel;
+Model armModel;
+Model motorHousingModel;
+Model rotorShaftModel;
+Model propRightModel;
+Model propLeftModel;
+Model packageModel;
 
-    // Objects
+// Game Objects
+std::optional<Drone> drone;
+DroneModels droneModels;
 
-    Drone drone(Vector3{ 0.0f, 5.0f, 0.0f });
+std::optional<GameCamera> camera;        // <---- Change cameras to be inheritance based, where the orthographic or projection camera is a child of the camera class
+std::optional<GameCamera> orthoCamera;
 
-    GameCamera camera(drone, Vector3{ 0.0f, 5.0f, -10.0f }, 8.0f, 45.0f, false);        // <---- Change cameras to be inheritance based, where the orthographic or projection camera is a child of the camera class
-    GameCamera orthoCamera(drone, Vector3{ 0.0f, 0.0f, 0.0f }, 8.0f, 15.0f, true);
+std::vector<Package> packages = CreateRandomPackages(5, minPkgSize, maxPkgSize, 2.0f, 10.0f);  // <----- Add global variables for package and neighbourhood generation
 
-    std::vector<Package> packages = CreateRandomPackages(5, minPkgSize, maxPkgSize, 2.0f, 10.0f);  // <----- Add global variables for package and neighbourhood generation
-    
-    Tarmac tarmac(Vector3{ 0.0f, 0.0f, 25.0f }, 30.0f, 24.0f, 12, 10, 6.0f, 5.0f);
-    
-    CollisionManager collisionManager;
+std::optional<Tarmac> tarmac;
+CollisionManager collisionManager;
 
-    
-    Neighbourhood neighbourhood;
-    neighbourhood.GenerateLayout(Vector3{ 0.0f, 0.0f, -45.0f }, 24.0f, 18.0f, 0.0f);
+Neighbourhood neighbourhood;
 
-    SetTargetFPS(120);                                                          // Add global variable here as well (maybe make an .env file of sorts?)
+// Images
+Image checkedImg;
 
-    // Meshes                                                                   <------ ALL THIS NEEDS TO BE REFACTORED SOMEHOW
-    Mesh housingMesh        = CreateCustomMesh(housingVertices, housingNormals, housingIndices);
-    Mesh chassisMesh        = CreateCustomMesh(chassisVertices, chassisNormals, chassisIndices);
-    Mesh armMesh            = CreateCustomMesh(armVertices, armNormals, armIndices);
-    Mesh motorHousingMesh   = GenMeshCylinder(0.25f, 0.4f, 16);
-    Mesh landingGearMesh    = CreateCustomMesh(landingGearVertices, landingGearNormals, landingGearIndices);
-    Mesh rotorShaftMesh     = GenMeshCube(0.2f, 0.4f, 0.2f);
-    Mesh propRightMesh      = CreateCustomMesh(propRightVertices, propRightNormals, propRightIndices);
-    Mesh propLeftMesh       = CreateCustomMesh(propLeftVertices, propLeftNormals, propLeftIndices);
-    
-    Mesh packageMesh        = GenMeshCube(1.0f, 1.0f, 1.0f);
+// Textures
+Texture2D packageTex;
 
-    // Models
-    Model housingModel      = LoadModelFromMesh(housingMesh);
-    Model chassisModel      = LoadModelFromMesh(chassisMesh);
-    Model landingGearModel  = LoadModelFromMesh(landingGearMesh);
-    Model armModel          = LoadModelFromMesh(armMesh);
-    Model motorHousingModel = LoadModelFromMesh(motorHousingMesh);
-    Model rotorShaftModel   = LoadModelFromMesh(rotorShaftMesh);
-    Model propRightModel    = LoadModelFromMesh(propRightMesh);
-    Model propLeftModel     = LoadModelFromMesh(propLeftMesh);
+// Shader Wrappers
+std::optional<MaterialShader> droneShader;
+std::optional<MaterialShader> pkgShader;
+std::optional<MaterialShader> tarmacShader;
 
-    Model packageModel      = LoadModelFromMesh(packageMesh);
+void LoadObjects() {
+    drone.emplace(Vector3{ 0.0f, 5.0f, 0.0f });
+    tarmac.emplace(Vector3{ 0.0f, 0.0f, 25.0f }, 30.0f, 24.0f, 12, 10, 6.0f, 5.0f);
+    camera.emplace(*drone, Vector3{ 0.0f, 5.0f, -10.0f }, 8.0f, 45.0f, false);
+    orthoCamera.emplace(*drone, Vector3{ 0.0f, 0.0f, 0.0f }, 8.0f, 15.0f, true);
+}
 
-    DroneModels droneModels = {                 // <----- Change this to some kind of array for iteration
+void LoadStructs() {
+    droneModels = {                 // <----- Change this to some kind of array for iteration
         housingModel,
         chassisModel,
         landingGearModel,
@@ -82,21 +89,83 @@ int main(void) {
         propRightModel,
         propLeftModel
     };
+}
 
-    // Images
-    Image checkedImg = GenImageChecked(400, 400, 32, 32, GRAY, WHITE);
+void LoadImages() {
+    checkedImg = GenImageChecked(400, 400, 32, 32, GRAY, WHITE);
+}
 
-    // Textures
-    Texture2D packageTex = LoadTextureFromImage(checkedImg);
+void LoadTextures() {
+    packageTex = LoadTextureFromImage(checkedImg);
+}
 
-    // Shader Wrappers
-    MaterialShader droneShader("resources/shaders/drone.vs", "resources/shaders/drone.fs");
-    MaterialShader pkgShader("resources/shaders/package.vs", "resources/shaders/package.fs");
-    MaterialShader tarmacShader("resources/shaders/tarmac.vs", "resources/shaders/tarmac.fs");
+void LoadMeshes() {
+    housingMesh        = CreateCustomMesh(housingVertices, housingNormals, housingIndices);
+    chassisMesh        = CreateCustomMesh(chassisVertices, chassisNormals, chassisIndices);
+    armMesh            = CreateCustomMesh(armVertices, armNormals, armIndices);
+    motorHousingMesh   = GenMeshCylinder(0.25f, 0.4f, 16);
+    landingGearMesh    = CreateCustomMesh(landingGearVertices, landingGearNormals, landingGearIndices);
+    rotorShaftMesh     = GenMeshCube(0.2f, 0.4f, 0.2f);
+    propRightMesh      = CreateCustomMesh(propRightVertices, propRightNormals, propRightIndices);
+    propLeftMesh       = CreateCustomMesh(propLeftVertices, propLeftNormals, propLeftIndices);
 
-    droneShader.SetFloat("specularStrength", 0.50f);
-    droneShader.SetFloat("shininess", 200.0f);
-    droneShader.AttachTo({
+    packageMesh        = GenMeshCube(1.0f, 1.0f, 1.0f);
+}
+
+void LoadModels() {
+    housingModel      = LoadModelFromMesh(housingMesh);
+    chassisModel      = LoadModelFromMesh(chassisMesh);
+    landingGearModel  = LoadModelFromMesh(landingGearMesh);
+    armModel          = LoadModelFromMesh(armMesh);
+    motorHousingModel = LoadModelFromMesh(motorHousingMesh);
+    rotorShaftModel   = LoadModelFromMesh(rotorShaftMesh);
+    propRightModel    = LoadModelFromMesh(propRightMesh);
+    propLeftModel     = LoadModelFromMesh(propLeftMesh);
+
+    packageModel      = LoadModelFromMesh(packageMesh);
+}
+
+void LoadShaders() {
+    droneShader.emplace("resources/shaders/drone.vs", "resources/shaders/drone.fs");
+    pkgShader.emplace("resources/shaders/package.vs", "resources/shaders/package.fs");
+    tarmacShader.emplace("resources/shaders/tarmac.vs", "resources/shaders/tarmac.fs");
+}
+
+void Draw3D() {
+    drone->Draw(droneModels);
+    tarmac->Draw();
+    neighbourhood.Draw(packageModel);
+
+    for (const Package& pkg : packages) {
+        pkg.Draw(&packageModel, MatrixIdentity());
+    }
+}
+
+// Main
+int main(void) {
+
+    SetConfigFlags(FLAG_MSAA_4X_HINT);
+    InitWindow(VIEWPORT_WIDTH, VIEWPORT_HEIGHT, "raylib - drone model");
+
+    LoadImages();
+    LoadTextures();
+
+    LoadMeshes();
+    LoadModels();
+
+    LoadStructs();
+    LoadObjects();
+    
+    LoadShaders();
+    
+    neighbourhood.GenerateLayout(Vector3{ 0.0f, 0.0f, -45.0f }, 24.0f, 18.0f, 0.0f);
+
+    SetTargetFPS(120);                                                          // Add global variable here as well (maybe make an .env file of sorts?)
+    
+
+    droneShader->SetFloat("specularStrength", 0.50f);
+    droneShader->SetFloat("shininess", 200.0f);
+    droneShader->AttachTo({
         { &housingModel, WHITE },
         { &chassisModel, GRAY },
         { &landingGearModel, DARKGRAY },
@@ -107,12 +176,12 @@ int main(void) {
         { &propLeftModel, BLACK }
     });
 
-    pkgShader.SetVec3("uHighlightColor", Vector3{ 1.0f, 0.85f, 0.2f });
-    pkgShader.AttachTo(packageModel, packageTex);
+    pkgShader->SetVec3("uHighlightColor", Vector3{ 1.0f, 0.85f, 0.2f });
+    pkgShader->AttachTo(packageModel, packageTex);
 
-    tarmacShader.SetFloat("uTileScale", 0.05f);
+    tarmacShader->SetFloat("uTileScale", 0.05f);
 
-    tarmac.LoadProceduralTexture(tarmacShader.GetRaw());
+    tarmac->LoadProceduralTexture(tarmacShader->GetRaw());
 
 
     SceneLighting lighting;
@@ -140,21 +209,21 @@ int main(void) {
         if (IsKeyDown(KEY_F)) throttleInput -= 1.0f;
         if (IsKeyDown(KEY_Q)) yawInput      += 1.0f;
         if (IsKeyDown(KEY_E)) yawInput      -= 1.0f;
-        if (IsKeyPressed(KEY_SPACE)) drone.ToggleActive();
+        if (IsKeyPressed(KEY_SPACE)) drone->ToggleActive();
         if (IsKeyPressed(KEY_HOME)) drone = Drone(Vector3{ 0.0f, 5.0f, 0.0f });
 
         // Update Game Objects
-        drone.Update(pitchInput, yawInput, rollInput, throttleInput, dt);
-        camera.Update(dt);
-        orthoCamera.Update(dt);
+        drone->Update(pitchInput, yawInput, rollInput, throttleInput, dt);
+        camera->Update(dt);
+        orthoCamera->Update(dt);
         for (Package& pkg : packages) {
             pkg.Update(dt);
         }
 
         // Collision Logic
         collisionManager.HandleWorldObstacles(
-            drone.GetPositionRef(),
-            drone.GetVelocityRef(),
+            drone->GetPositionRef(),
+            drone->GetVelocityRef(),
             droneSize,
             droneOffset,
             neighbourhood.GetBoundingBoxes(),
@@ -162,15 +231,15 @@ int main(void) {
         );
 
         collisionManager.HandleGroundCollision(
-            drone.GetPositionRef(),
-            drone.GetVelocityRef(),
+            drone->GetPositionRef(),
+            drone->GetVelocityRef(),
             droneSize, droneOffset,
-            tarmac.GetSurfaceY(),
+            tarmac->GetSurfaceY(),
             0.3f,
             0.85f
         );
 
-        float altimeter = collisionManager.GetDistanceToGround(drone.GetPosition(), neighbourhood.GetBoundingBoxes());          // Move this somewhere else
+        float altimeter = collisionManager.GetDistanceToGround(drone->GetPosition(), neighbourhood.GetBoundingBoxes());          // Move this somewhere else
 
         for (Package& pkg : packages) {                                 // <--- FLOATS NEED TO BECOME CONSTANTS FOR READABILITY PURPOSES
             if (!pkg.IsCarried()) {
@@ -187,7 +256,7 @@ int main(void) {
                     pkg.GetVelocityRef(),
                     pkg.GetDimensions(),
                     Vector3{ 0.0f, 0.0f, 0.0f },
-                    tarmac.GetSurfaceY(),
+                    tarmac->GetSurfaceY(),
                     0.3f,
                     0.85f
                 );
@@ -195,35 +264,23 @@ int main(void) {
         }
         
         // Set shader values
-        lighting.ApplyTo({ &droneShader, &pkgShader, &tarmacShader }, camera.GetCamera3DRef().position);
-        pkgShader.SetFloat("uTime", static_cast<float>(GetTime()));
-        
-        
-        BeginTextureMode(orthoFeed);            // <----- All draw calls need to be moved to one universal draw() function
+        lighting.ApplyTo({ &*droneShader, &*pkgShader, &*tarmacShader }, camera->GetCamera3DRef().position);
+        pkgShader->SetFloat("uTime", static_cast<float>(GetTime()));
+
+        BeginTextureMode(orthoFeed);
             ClearBackground(DARKGRAY);
 
-            BeginMode3D(orthoCamera.GetCamera3DRef());
-                DrawGrid(100, 1.0f);
+            BeginMode3D(orthoCamera->GetCamera3DRef());
+                // My 3D Draw Call
+                Draw3D();
             EndMode3D();
         EndTextureMode();
 
         BeginDrawing();
             ClearBackground(RAYWHITE);
-            BeginMode3D(camera.GetCamera3DRef());
-
-                // Draw all 3D geometry
-                drone.Draw(droneModels);
-
-                DrawBoundingBox(drone.GetBoundingBox(), GREEN);
-                tarmac.Draw();
-                neighbourhood.Draw(packageModel, packageTex, packageTex);
-
-                for (const Package& pkg : packages) {
-                    pkg.Draw(&packageModel, packageTex, MatrixIdentity());
-                }
-                
-                DrawSphere(lighting.lightPos, 0.5f, YELLOW);
-                
+            BeginMode3D(camera->GetCamera3DRef());
+                // My 3D Draw call
+                Draw3D();
             EndMode3D();
 
             DrawText(TextFormat("Altimeter: %.2f m", altimeter), 10, 10, 20, DARKGRAY);

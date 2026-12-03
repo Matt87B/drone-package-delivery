@@ -27,7 +27,7 @@ public:
 
     std::vector<BoundingBox> GetBoundingBoxes() const;
 
-    void Draw(Model& unitCubeModel, Texture2D wallTex, Texture2D roofTex) const;
+    void Draw(Model& unitCubeModel) const;
 
     void DrawDebugBounds() const;
 };

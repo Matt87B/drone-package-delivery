@@ -168,7 +168,6 @@ void Drone::OnCollision(const Vector3& bounceForce) {
 }
 
 void Drone::Draw(DroneModels& models) const {
-    DrawAxes(3.0f, position, Vector3{ currentPitch, currentYaw, currentRoll });
 
     Matrix worldRoot        = MatrixIdentity();
     Matrix droneWorld       = ParentChild(worldRoot, TRS(position, orientation, Vector3{ 1.0f, 1.0f, 1.0f }));

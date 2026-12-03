@@ -111,9 +111,6 @@ int main(void) {
     pkgShader.AttachTo(packageModel, packageTex);
 
     tarmacShader.SetFloat("uTileScale", 0.05f);
-    tarmacShader.SetVec3("uFogColor", Vector3{ 0.53f, 0.81f, 0.92f });
-    tarmacShader.SetFloat("uFogStart", 80.0f);
-    tarmacShader.SetFloat("uFogEnd", 220.0f);
 
     tarmac.LoadProceduralTexture(tarmacShader.GetRaw());
 

@@ -14,9 +14,6 @@ uniform vec3 viewPos;
 uniform float ambientStrength;
 
 uniform float uTileScale;
-uniform vec3 uFogColor;
-uniform float uFogStart;
-uniform float uFogEnd;
 
 void main() {
     vec3 N = normalize(fragNormal);
@@ -30,11 +27,7 @@ void main() {
     vec3 H = normalize(L + V);
     float spec = pow(max(dot(N, H), 0.0), 16.0) * 0.08 * diff;
 
-    vec3 litColor = (ambientStrength + diff) * surfaceAlbedo + vec3(spec);
-
-    float viewDist = length(viewPos - fragPos);
-    float fogFactor = clamp((viewDist - uFogStart) / (uFogEnd - uFogStart), 0.0, 1.0);
-    vec3 finalRgb = mix(litColor, uFogColor, fogFactor);
+    vec3 finalRgb = (ambientStrength + diff) * surfaceAlbedo + vec3(spec);
 
     finalColor = vec4(finalRgb, colDiffuse.a);
 }

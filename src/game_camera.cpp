@@ -13,9 +13,12 @@ GameCamera::GameCamera(GameObject& target, Vector3 offset, float camSmoothCoeff,
 
 void GameCamera::Update(float dt) {
     if (isOrthographic) {
-        Vector3 bellyOffset  = Vector3RotateByQuaternion({ 0.0f, -1.0f, 0.0f }, camTarget.GetOrientation());
-        Vector3 lookOffset   = Vector3RotateByQuaternion({ 0.0f, -10.0f, 0.0f }, camTarget.GetOrientation());
-        Vector3 forwardDir   = Vector3RotateByQuaternion({ 0.0f, 0.0f, -1.0f }, camTarget.GetOrientation());
+        Quaternion q = QuaternionNormalize(camTarget.GetOrientation());
+        Quaternion qYaw = QuaternionNormalize(Quaternion{ 0.0f, q.y, 0.0f, q.w });
+
+        Vector3 bellyOffset  = Vector3RotateByQuaternion({ 0.0f, -1.0f, 0.0f }, qYaw);
+        Vector3 lookOffset   = Vector3RotateByQuaternion({ 0.0f, -10.0f, 0.0f }, qYaw);
+        Vector3 forwardDir   = Vector3RotateByQuaternion({ 0.0f, 0.0f, -1.0f }, qYaw);
 
         camera.position = Vector3Add(camTarget.GetPosition(), bellyOffset);
         camera.target   = Vector3Add(camTarget.GetPosition(), lookOffset);

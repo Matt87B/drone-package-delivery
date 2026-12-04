@@ -369,7 +369,7 @@ int main(void) {
             EndMode3D();
 
             //Draw Altimeter
-            DrawText(TextFormat("Altimeter: %.2f m", altimeter), 10, 10, 20, DARKGRAY);
+            DrawText(TextFormat("Altimeter: %.2f m", altimeter), 10, 10, 20, ORANGE);
 
             float padding = 20.0f;
             Vector2 screenPos = {

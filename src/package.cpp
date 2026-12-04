@@ -12,9 +12,27 @@ float RandomFloat(std::mt19937& rng, float minVal, float maxVal) {
     return dist(rng);
 }
 
-std::vector<Package> CreateRandomPackages(int count, Vector3 minDim, Vector3 maxDim, float minMass = 2.0f, float maxMass = 10.0f) {
+std::vector<Package> CreateRandomPackages(
+    int count,
+    Vector3 minDim,
+    Vector3 maxDim,
+    BoundingBox tarmacBounds,
+    float minMass = 2.0f,
+    float maxMass = 10.0f
+) {
+    if (count <= 0) return {};
+
     std::random_device rd;
     std::mt19937 rng(rd());
+
+    const float marginX = maxDim.x * 0.5f + 1.0f;
+    const float marginZ = maxDim.z * 0.5f + 1.0f;
+
+    const float minX = tarmacBounds.min.x + marginX;
+    const float maxX = tarmacBounds.max.x - marginX;
+    const float minZ = tarmacBounds.min.z + marginZ;
+    const float maxZ = tarmacBounds.max.z - marginZ;
+    const float groundY = tarmacBounds.max.y - 0.05f;
 
     std::vector<Package> packages;
     packages.reserve(count);
@@ -27,13 +45,13 @@ std::vector<Package> CreateRandomPackages(int count, Vector3 minDim, Vector3 max
         };
 
         Vector3 startPos = {
-            RandomFloat(rng, -15.0f, 15.0f),
-            RandomFloat(rng, 4.0f, 12.0f),
-            RandomFloat(rng, -15.0f, 15.0f)
+            RandomFloat(rng, minX, maxX),
+            groundY + RandomFloat(rng, 4.0f, 12.0f),
+            RandomFloat(rng, minZ, maxZ)
         };
 
         float randomMass = RandomFloat(rng, minMass, maxMass);
-        packages.emplace_back(startPos, randomDim, randomMass);
+        packages.push_back(Package(startPos, randomDim, randomMass));
     }
 
     return packages;

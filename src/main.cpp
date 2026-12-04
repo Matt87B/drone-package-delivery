@@ -25,6 +25,10 @@
 #define VIEWPORT_WIDTH 1280
 #define VIEWPORT_HEIGHT 960
 
+constexpr float TARMAC_WIDTH = 60.0f;
+constexpr float TARMAC_DEPTH = 60.0f;
+constexpr float FIELD_SIZE   = 500.0f;
+
 
 // Temporary constants for debugging purposes (Move these somewhere else later)
 Vector3 lightPos = { 20.0f, 20.0f, 20.0f };
@@ -41,6 +45,7 @@ Mesh propRightMesh;
 Mesh propLeftMesh;
 Mesh packageMesh;
 Mesh houseMesh;
+Mesh grassMesh;
 
 // Models
 Model housingModel;
@@ -53,6 +58,7 @@ Model propRightModel;
 Model propLeftModel;
 Model packageModel;
 Model houseModel;
+Model grassModel;
 
 // Structs
 
@@ -66,7 +72,7 @@ std::optional<GameCamera> camera;        // <---- Change cameras to be inheritan
 std::optional<GameCamera> orthoCamera;
 std::optional<Tarmac> tarmac;
 
-std::vector<Package> packages = CreateRandomPackages(6, minPkgSize, maxPkgSize, 2.0f, 10.0f);  // <----- Add global variables for package and neighbourhood generation
+std::vector<Package> packages;  // <----- Add global variables for package and neighbourhood generation
 
 CollisionManager collisionManager;
 Neighbourhood neighbourhood;
@@ -88,9 +94,10 @@ std::optional<MaterialShader> neighbourhoodShader;
 
 void LoadObjects() {
     drone.emplace(Vector3{ 0.0f, 5.0f, 0.0f });
-    tarmac.emplace(Vector3{ 0.0f, 0.0f, 25.0f }, 30.0f, 24.0f, 12, 10, 6.0f, 5.0f);
+    tarmac.emplace(Vector3{ 0.0f, 0.0f, 25.0f }, TARMAC_WIDTH, TARMAC_DEPTH, 12, 10, 6.0f, 5.0f);
     camera.emplace(*drone, Vector3{ 0.0f, 5.0f, -10.0f }, 8.0f, 45.0f, false);
     orthoCamera.emplace(*drone, Vector3{ 0.0f, 0.0f, 0.0f }, 8.0f, 15.0f, true);
+    packages = CreateRandomPackages(6, minPkgSize, maxPkgSize, tarmac->GetBounds(), 2.0f, 10.0f);
 }
 
 void LoadStructs() {
@@ -136,6 +143,7 @@ void LoadMeshes() {
     propLeftMesh        = CreateCustomMesh(propLeftVertices, propLeftNormals, propLeftIndices);
     packageMesh         = GenMeshCube(1.0f, 1.0f, 1.0f);
     houseMesh           = GenMeshCube(1.0f, 1.0f, 1.0f);
+    grassMesh           = GenMeshPlane(500.0f, 500.0f, 1, 1);
 }
 
 void LoadDecals() {
@@ -162,6 +170,7 @@ void LoadModels() {
     propLeftModel       = LoadModelFromMesh(propLeftMesh);
     packageModel        = LoadModelFromMesh(packageMesh);
     houseModel          = LoadModelFromMesh(houseMesh);
+    grassModel          = LoadModelFromMesh(grassMesh);
 }
 
 void LoadShaders() {
@@ -174,6 +183,7 @@ void LoadShaders() {
 
 void Draw3D() {
     // Draws all of the 3D models
+    DrawModel(grassModel, Vector3{ 0.0f, -0.02f, 0.0f }, 1.0f, Color{ 68, 138, 62, 255 });
     drone->Draw(droneModels);
     tarmac->Draw();
     neighbourhood.Draw(houseModel);
@@ -229,6 +239,7 @@ int main(void) {
     tarmacShader->SetFloat("uTileScale", 0.05f);
 
     neighbourhoodShader->AttachTo(houseModel, ORANGE);
+    neighbourhoodShader->AttachTo(grassModel, WHITE);
 
     decalShader->SetFloat("specularStrength", 0.50f);
     decalShader->SetFloat("shininess", 200.0f);
@@ -276,6 +287,14 @@ int main(void) {
         orthoCamera->Update(dt);
         for (Package& pkg : packages) {
             pkg.Update(dt);
+            collisionManager.HandleWorldObstacles(
+                drone->GetPositionRef(),
+                drone->GetVelocityRef(),
+                droneSize,
+                droneOffset,
+                {pkg.GetBoundingBox()},
+                0.1f
+            );
         }
 
         // Collision Logic

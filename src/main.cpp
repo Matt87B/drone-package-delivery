@@ -181,10 +181,12 @@ void LoadShaders() {
     neighbourhoodShader.emplace("resources/shaders/neighbourhood.vs", "resources/shaders/neighbourhood.fs");
 }
 
-void Draw3D() {
+void Draw3D(bool isOrthographic) {
     // Draws all of the 3D models
     DrawModel(grassModel, Vector3{ 0.0f, -0.02f, 0.0f }, 1.0f, Color{ 68, 138, 62, 255 });
-    drone->Draw(droneModels);
+    if (!isOrthographic) {
+        drone->Draw(droneModels);
+    }
     tarmac->Draw();
     neighbourhood.Draw(houseModel);
 
@@ -354,7 +356,7 @@ int main(void) {
 
             BeginMode3D(orthoCamera->GetCamera3DRef());
                 // My 3D Draw Call
-                Draw3D();
+                Draw3D(true);
             EndMode3D();
         EndTextureMode();
 
@@ -363,9 +365,10 @@ int main(void) {
             BeginMode3D(camera->GetCamera3DRef());
                 // My 3D Draw call
                 
-                Draw3D();
+                Draw3D(false);
             EndMode3D();
 
+            //Draw Altimeter
             DrawText(TextFormat("Altimeter: %.2f m", altimeter), 10, 10, 20, DARKGRAY);
 
             float padding = 20.0f;
@@ -373,6 +376,8 @@ int main(void) {
                 (float)GetScreenWidth() - feedWidth - padding,
                 (float)GetScreenHeight() - feedHeight - padding
             };
+
+            // Draw orthographic perspective
             Rectangle sourceRec = { 0.0f, 0.0f, (float)orthoFeed.texture.width, (float)-orthoFeed.texture.height };
             DrawTextureRec(orthoFeed.texture, sourceRec, screenPos, WHITE);
 
@@ -383,16 +388,18 @@ int main(void) {
                     (int)screenPos.x + feedWidth/2, (int)screenPos.y + feedHeight/2 + 10, GREEN);
 
             DrawFPS(10, 40);
+
+            //Draw grab and drop prompts
             if (deliverySystem.IsGrabbing()) {
-                DrawText("AUTO-GRAB...", (int)screenPos.x + 8, (int)screenPos.y + 8, 16, YELLOW);
+                DrawText("AUTO-GRAB...", (int)screenPos.x + 8, (int)screenPos.y + 8, 20, YELLOW);
             }
             else if (deliverySystem.IsCarrying()) {
-                DrawText("CARRYING [V to Drop]", (int)screenPos.x + 8, (int)screenPos.y + 8, 16, GREEN);
+                DrawText("CARRYING [V to Drop]", (int)screenPos.x + 8, (int)screenPos.y + 8, 20, GREEN);
             }
             else {
                 for (const Package& pkg : packages) {
                     if (pkg.GetState() == PackageState::Detected) {
-                        DrawText("LOCKED [Press G]", (int)screenPos.x + 8, (int)screenPos.y + 8, 16, RED);
+                        DrawText("LOCKED [Press G]", (int)screenPos.x + 8, (int)screenPos.y + 8, 20, RED);
                         break;
                     }
                 }

@@ -11,6 +11,7 @@
 #include "mat_utils.h"
 #include "collision_manager.h"
 #include "material_shader.h"
+#include "delivery_system.h"
 #include "resources.h"
 
 // Workspace Object imports
@@ -63,10 +64,11 @@ std::optional<GameCamera> camera;        // <---- Change cameras to be inheritan
 std::optional<GameCamera> orthoCamera;
 std::optional<Tarmac> tarmac;
 
-std::vector<Package> packages = CreateRandomPackages(5, minPkgSize, maxPkgSize, 2.0f, 10.0f);  // <----- Add global variables for package and neighbourhood generation
+std::vector<Package> packages = CreateRandomPackages(6, minPkgSize, maxPkgSize, 2.0f, 10.0f);  // <----- Add global variables for package and neighbourhood generation
 
 CollisionManager collisionManager;
 Neighbourhood neighbourhood;
+DeliverySystem deliverySystem;
 
 // Images
 Image checkedImg;
@@ -250,7 +252,11 @@ int main(void) {
         if (IsKeyPressed(KEY_HOME)) drone = Drone(Vector3{ 0.0f, 5.0f, 0.0f });
 
         // Update Game Objects
-        drone->Update(pitchInput, yawInput, rollInput, throttleInput, dt);
+        if (!deliverySystem.IsGrabbing()) { drone->Update(pitchInput, yawInput, rollInput, throttleInput, dt); }
+        else { drone->UpdatePropellers(dt); }
+
+        deliverySystem.Update(*drone, packages, neighbourhood, dt);
+
         camera->Update(dt);
         orthoCamera->Update(dt);
         for (Package& pkg : packages) {
@@ -278,15 +284,15 @@ int main(void) {
 
         float altimeter = collisionManager.GetDistanceToGround(drone->GetPosition(), neighbourhood.GetBoundingBoxes());          // Move this somewhere else
 
-        for (Package& pkg : packages) {                                 // <--- FLOATS NEED TO BECOME CONSTANTS FOR READABILITY PURPOSES
-            if (!pkg.IsCarried()) {
+        for (Package& pkg : packages) {
+            if (!pkg.IsCarried() && pkg.GetState() != PackageState::Delivered) {
                 collisionManager.HandleWorldObstacles(
                     pkg.GetPositionRef(),
                     pkg.GetVelocityRef(),
                     pkg.GetDimensions(),
                     Vector3{ 0.0f, 0.0f, 0.0f },
-                    neighbourhood.GetBoundingBoxes(),
-                    0.2f
+                    neighbourhood.GetPackageCollisionBoxes(),
+                    0.1f
                 );
                 collisionManager.HandleGroundCollision(
                     pkg.GetPositionRef(),
@@ -338,6 +344,20 @@ int main(void) {
                     (int)screenPos.x + feedWidth/2, (int)screenPos.y + feedHeight/2 + 10, GREEN);
 
             DrawFPS(10, 40);
+            if (deliverySystem.IsGrabbing()) {
+                DrawText("AUTO-GRAB...", (int)screenPos.x + 8, (int)screenPos.y + 8, 16, YELLOW);
+            }
+            else if (deliverySystem.IsCarrying()) {
+                DrawText("CARRYING [V to Drop]", (int)screenPos.x + 8, (int)screenPos.y + 8, 16, GREEN);
+            }
+            else {
+                for (const Package& pkg : packages) {
+                    if (pkg.GetState() == PackageState::Detected) {
+                        DrawText("LOCKED [Press G]", (int)screenPos.x + 8, (int)screenPos.y + 8, 16, RED);
+                        break;
+                    }
+                }
+            }
 
         EndDrawing();
     }

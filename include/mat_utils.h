@@ -24,5 +24,8 @@ Vector3 GetUpVector(float pitch, float yaw, float roll);
 Vector3 ScaleVector(Vector3 v, float factor);
 float SmoothStepLerp(float current, float target, float speed);
 float SmoothDamp(float current, float target, float speed);
+float ExtractYaw(Quaternion q);
+float WrapAngle(float angle);
+float MoveAngleTowards(float current, float target, float maxDelta);
 
 #endif

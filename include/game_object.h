@@ -13,6 +13,7 @@ protected:
     Quaternion orientation;
     Vector3 position;
     Vector3 velocity;
+    Vector3 acceleration;
     Vector3 boundsSize;
     Vector3 boundsOffset;
     bool isStatic;
@@ -32,12 +33,16 @@ public:
 
     Vector3& GetPositionRef();
     Vector3& GetVelocityRef();
+    Vector3& GetAccelerationRef();
 
     Vector3 GetPosition() const;
     void SetPosition(Vector3 pos);
 
     Vector3 GetVelocity() const;
     void SetVelocity(Vector3 vel);
+
+    Vector3 GetAcceleration() const;
+    void SetAcceleration(Vector3 acc);
 
     Quaternion GetOrientation() const;
     void SetOrientation(Quaternion o);

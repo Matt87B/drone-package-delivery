@@ -178,3 +178,21 @@ float SmoothDamp(float current, float target, float speed) {
     float t = 1.0f - expf(-speed);
     return current + (target - current) * t;
 }
+
+float ExtractYaw(Quaternion q) {
+    float siny_cosp = 2.0f * (q.w * q.y + q.x * q.z);
+    float cosy_cosp = 1.0f - 2.0f * (q.y * q.y + q.z * q.z);
+    return atan2f(siny_cosp, cosy_cosp);
+}
+
+float WrapAngle(float angle) {
+    while (angle > PI)  angle -= 2.0f * PI;
+    while (angle < -PI) angle += 2.0f * PI;
+    return angle;
+}
+
+float MoveAngleTowards(float current, float target, float maxDelta) {
+    float diff = WrapAngle(target - current);
+    if (fabsf(diff) <= maxDelta) return target;
+    return current + ((diff > 0.0f) ? maxDelta : -maxDelta);
+}

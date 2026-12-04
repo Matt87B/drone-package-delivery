@@ -75,6 +75,23 @@ std::vector<BoundingBox> Neighbourhood::GetBoundingBoxes() const {
     return boxes;
 }
 
+std::vector<BoundingBox> Neighbourhood::GetPackageCollisionBoxes() const {
+    std::vector<BoundingBox> boxes;
+    boxes.reserve(houses.size() * 2);
+
+    for (const House& h : houses) {
+        boxes.push_back(h.bodyBox);
+
+        Vector3 padHalf   = { h.roofPadSize.x * 0.5f, h.roofPadSize.y * 0.5f, h.roofPadSize.z * 0.5f };
+        Vector3 padCenter = { h.position.x, h.roofTopY - padHalf.y, h.position.z };
+        boxes.push_back(BoundingBox{
+            Vector3Subtract(padCenter, padHalf),
+            Vector3Add(padCenter, padHalf)
+        });
+    }
+    return boxes;
+}
+
 void Neighbourhood::Draw(Model& unitCubeModel) const {
     if (unitCubeModel.meshCount == 0) return;
 

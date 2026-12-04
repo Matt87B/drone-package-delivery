@@ -59,7 +59,6 @@ typedef struct RotorShaft : DronePart {
 
 class Drone : public GameObject {
 private:
-    Vector3 acceleration;
 
     float currentRoll   = 0.0f;
     float currentPitch  = 0.0f;
@@ -80,7 +79,6 @@ private:
     void UpdateThrottle(float throttleInput, float dt);
     void UpdateKinematics(float dt);
     void UpdateMotorMixer(float pitchInput, float yawInput, float rollInput);
-    void UpdatePropellers(float dt);
     void InitParts();
 
 public:
@@ -93,6 +91,10 @@ public:
     BoundingBox GetBoundingBox() const override;
 
     void OnCollision(const Vector3& bounceForce) override;
+    void UpdatePropellers(float dt);
+    bool AlignToTarget(Vector3 targetPos, float targetYaw, float moveSpeed, float yawSpeed, float dt);
+
+    bool MoveToAltitude(float targetY, float verticalSpeed, float dt);
 
     bool IsActive() const;
 };

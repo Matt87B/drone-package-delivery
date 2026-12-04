@@ -5,14 +5,20 @@
 #include "game_object.h"
 #include "mat_utils.h"
 
+enum class PackageState {
+    Idle,
+    Detected,
+    Carried,
+    Delivered
+};
+
 class Package : public GameObject {
 private:
-    Vector3 acceleration;
     Vector3 dimensions;
 
     float mass;
 
-    bool isCarried = false;
+    PackageState state = PackageState::Idle;
 
     void UpdateKinematics(float dt);
 
@@ -22,11 +28,18 @@ public:
     void Update(float dt);
     void Draw(Model *model, const Matrix& parentWorld) const;
     
-    void ToggleCarried();
     bool IsCarried() const;
     
-    Vector3 GetDimensions() const;
     void OnCollision(const Vector3& bounceForce) override;
+
+    void MarkDetected(bool detected);
+    void AttachToDrone(Vector3 dronePos, Quaternion droneOrientation, Vector3 mountOffset);
+    void Release(float releaseYaw);
+    bool CanBePickedUp() const;
+
+    Vector3 GetDimensions() const;
+    PackageState GetState() const;
+    void SetState(PackageState pkgState);
 };
 
 

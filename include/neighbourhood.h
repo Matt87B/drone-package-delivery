@@ -24,7 +24,7 @@ public:
                         float groundY = 0.0f);
 
     const std::vector<House>& GetHouses() const { return houses; }
-
+    std::vector<BoundingBox> GetPackageCollisionBoxes() const;
     std::vector<BoundingBox> GetBoundingBoxes() const;
 
     void Draw(Model& unitCubeModel) const;

@@ -42,8 +42,8 @@ std::vector<Package> CreateRandomPackages(int count, Vector3 minDim, Vector3 max
 Package::Package(Vector3 startPos, Vector3 dim, float m) : GameObject(startPos, dim, Vector3{ 0.0f, 0.0f, 0.0f }, false) {
     acceleration    = Vector3Zero();
 
+    state           = PackageState::Idle;
     dimensions      = dim;
-    isCarried       = false;
     mass            = m;
 }
 
@@ -65,7 +65,9 @@ void Package::UpdateKinematics(float dt) {
 }
 
 void Package::Update(float dt) {
-    UpdateKinematics(dt);
+    if (state == PackageState::Idle || state == PackageState::Detected) {
+        UpdateKinematics(dt);
+    }
 }
 
 void Package::Draw(Model *model, const Matrix& parentWorld) const {
@@ -76,14 +78,49 @@ void Package::Draw(Model *model, const Matrix& parentWorld) const {
     DrawModelWithWorldMatrix(*model, packageWorld);
 }
 
-void Package::ToggleCarried() { isCarried = !isCarried; }
-bool Package::IsCarried() const { return isCarried; }
-
 Vector3 Package::GetDimensions() const { return dimensions; }
 
 void Package::OnCollision(const Vector3& bounceForce) {
     GameObject::OnCollision(bounceForce);
 }
+
+void Package::MarkDetected(bool detected) {
+    if (detected && state == PackageState::Idle) {
+        state = PackageState::Detected;
+    }
+    else if (!detected && state == PackageState::Detected) {
+        state = PackageState::Idle;
+    }
+}
+
+void Package::AttachToDrone(Vector3 dronePos, Quaternion droneOrientation, Vector3 mountOffset) {
+    state        = PackageState::Carried;
+    velocity     = Vector3Zero();
+    acceleration = Vector3Zero();
+
+    Vector3 worldOffset = Vector3RotateByQuaternion(mountOffset, droneOrientation);
+    position            = Vector3Add(dronePos, worldOffset);
+    orientation         = droneOrientation;
+}
+
+void Package::Release(float releaseYaw) {
+    state           = PackageState::Idle;
+    velocity        = Vector3Zero();
+    acceleration    = Vector3Zero();
+    orientation     = QuaternionFromAxisAngle(Vector3{ 0.0f, 1.0f, 0.0f }, releaseYaw);
+}
+
+bool Package::CanBePickedUp() const {
+    if (IsCarried() || state == PackageState::Carried || state == PackageState::Delivered) {
+        return false;
+    }
+    return Vector3LengthSqr(velocity) < 0.01f;
+}
+
+bool Package::IsCarried() const { return state == PackageState::Carried; }
+
+PackageState Package::GetState() const { return state; }
+void Package::SetState(PackageState pkgState) { state = pkgState; }
 
 
 

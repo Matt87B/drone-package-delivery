@@ -5,7 +5,6 @@
 #include "raylib.h"
 
 Drone::Drone(Vector3 startPos) : GameObject(startPos, droneSize, droneOffset, false) {
-    acceleration    = Vector3Zero();
 
     currentRoll = 0.0f;
     currentPitch = 0.0f;
@@ -204,3 +203,48 @@ void Drone::Draw(DroneModels& models) const {
 }
 
 bool Drone::IsActive() const { return isActive; }
+
+bool Drone::AlignToTarget(Vector3 targetPos, float targetYaw, float moveSpeed, float yawSpeed, float dt) {
+    velocity     = Vector3Zero();
+    acceleration = Vector3Zero();
+
+    Vector3 goalXZ{ targetPos.x, position.y, targetPos.z };
+    position = Vector3MoveTowards(position, goalXZ, moveSpeed * dt);
+
+    currentPitch = MoveAngleTowards(currentPitch, 0.0f, yawSpeed * dt);
+    currentRoll  = MoveAngleTowards(currentRoll, 0.0f, yawSpeed * dt);
+    currentYaw   = MoveAngleTowards(currentYaw, targetYaw, yawSpeed * dt);
+    orientation  = QuaternionFromAxisAngle(Vector3{ 0.0f, 1.0f, 0.0f }, currentYaw);
+
+    UpdatePropellers(dt);
+
+    bool centered = Vector3Distance(position, goalXZ) < 0.01f;
+    bool aligned  = fabsf(WrapAngle(targetYaw - currentYaw)) < 0.02f;
+
+    if (centered && aligned) {
+        position.x  = targetPos.x;
+        position.z  = targetPos.z;
+        currentYaw  = targetYaw;
+        orientation = QuaternionFromAxisAngle(Vector3{ 0.0f, 1.0f, 0.0f }, currentYaw);
+        return true;
+    }
+
+    return false;
+}
+
+bool Drone::MoveToAltitude(float targetY, float verticalSpeed, float dt) {
+    velocity     = Vector3Zero();
+    acceleration = Vector3Zero();
+
+    Vector3 goalY{ position.x, targetY, position.z };
+    position = Vector3MoveTowards(position, goalY, verticalSpeed * dt);
+
+    UpdatePropellers(dt);
+
+    if (fabsf(position.y - targetY) < 0.01f) {
+        position.y = targetY;
+        return true;
+    }
+
+    return false;
+}

@@ -8,7 +8,7 @@
 #include <cfloat>
 
 void DeliverySystem::Update(Drone& drone, std::vector<Package>& packages, const Neighbourhood& neighbourhood, float dt) {
-    if (grabPhase == GrabPhase::None && carriedPkg == nullptr) {
+    if (grabPhase == GrabPhase::None && carriedPkg == nullptr || !drone.IsActive()) {
         activeTarget = nullptr;
         float bestDist = FLT_MAX;
 
@@ -24,7 +24,7 @@ void DeliverySystem::Update(Drone& drone, std::vector<Package>& packages, const 
             }
         }
 
-        if (activeTarget != nullptr) {
+        if (activeTarget != nullptr && drone.IsActive()) {
             activeTarget->MarkDetected(true);
 
             if (IsKeyPressed(KEY_G)) {

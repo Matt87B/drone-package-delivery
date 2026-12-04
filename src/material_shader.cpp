@@ -35,6 +35,7 @@ void MaterialShader::AttachTo(std::initializer_list<std::pair<Model*, Color>> en
 }
 
 void MaterialShader::SetVec3(const std::string& name, Vector3 val) { SetShaderValue(shader, GetLoc(name), &val, SHADER_UNIFORM_VEC3); }
+void MaterialShader::SetInt(const std::string& name, int val) { SetShaderValue(shader, GetLoc(name), &val, SHADER_UNIFORM_INT); }
 void MaterialShader::SetFloat(const std::string& name, float val) { SetShaderValue(shader, GetLoc(name), &val, SHADER_UNIFORM_FLOAT); }
 void MaterialShader::SetTexture(const std::string& name, Texture2D tex) { SetShaderValueTexture(shader, GetLoc(name), tex); }
 

@@ -25,6 +25,7 @@ public:
     void AttachTo(std::initializer_list<std::pair<Model*, Color>> entries) const;
 
     void SetVec3(const std::string& name, Vector3 val);
+    void SetInt(const std::string& name, int val);
     void SetFloat(const std::string& name, float val);
     void SetTexture(const std::string& name, Texture2D tex);
 

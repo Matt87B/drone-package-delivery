@@ -9,8 +9,8 @@
 #include "drone.h"
 
 struct CaptureZone {
-    float halfWidth = 2.0f;
-    float halfDepth = 2.0f;
+    float halfWidth = 2.5f;
+    float halfDepth = 2.5f;
     float maxHeight = 10.0f;
     float mountOffsetY = -1.0f;
 };
